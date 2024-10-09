@@ -4,3 +4,8 @@
 *.pyc
 *.dml
 scripts/adhesion/screenshot_data/*
+*.json
+*.gif
+*.sqlite
+*.zip
+pif
