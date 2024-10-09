@@ -3,3 +3,4 @@
 *.xml
 *.pyc
 *.dml
+scripts/adhesion/screenshot_data/*
