@@ -66,7 +66,6 @@ def main(jam, jbm ,jaa, jab, jbb):
         output_dir_name=output_dir,
         output_file_core_name=f'sim {combs_log[n][0]}_{combs_log[n][1]}_{combs_log[n][2]}_{combs_log[n][3]}_{combs_log[n][4]} - step'
     )
-    # cc3d_sim.visualize()
     cc3d_sim.finish()
 
 
