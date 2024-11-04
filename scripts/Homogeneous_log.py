@@ -12,7 +12,7 @@ output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
 
 CompuCell.CC3DLogger.get().disableConsoleLogging()
 
-num_steps = 100000
+num_steps = 10000
 
 def main(jam, jbm ,jaa, jab, jbb):
     dim_x = dim_y = 200
