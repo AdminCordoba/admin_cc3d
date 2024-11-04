@@ -1,6 +1,36 @@
 import numpy as np
 import math
 
+'''
+Microambiente?:
+En un rango de 0 a 1000 y 
+manteniendo las adhesividades con el medio en 2000, 
+así como enfócandonos únicamente en una de las tres adhesividades entre células y 
+dejando las otras en un valor constante de 500, 
+un muestreo uniforme hace más sentido. 
+Además burdamente se observan tres clases de patrones diferentes, 
+con puntos de cambio cada tercio del rango, es decir en los puntos 375 y 750. 
+De esta manera, es suficiente tomar una granularidad de 3 valores a lo largo del rango, 
+i.e. 300, 600 y 900. 
+Los resultados de los valores mayores de 1000 son iguales. 
+Así que es suficiente con muestrear valores hasta la cota de 1000.
+
+Macroambiente?:
+Sin embargo, al variar (conjuntamente) las dos adhesividades que habíamos dejado constantes
+observamos un comportamiento logarítmico en los cambios de los patrones,
+donde observamos la misma clase de patrones desde los valores de 62.5 hasta 1000,
+una clase diferente desde 3.90625 hasta 31.25,
+y una clase diferente para valores menores, por ejemplo, 0.97 y 1.95.
+Parece haber uno o dos patrones diferentres más en valores menores a 0.97.
+Así, el muestreo aquí sería logarítmico,
+con tres clases de patrones diferentes,
+con puntos de cambio ubicados aproximadamente en los valores 3 y 30 (en una escala del 1 al 1000).
+Es suficiente tomar una granularidad de 3 valores a lo largo de este rango,
+i.e. 1, 10 y 100.
+Los resultados de valores mayores a 1000 son iguales, 
+por lo que es suficiente tomar valores hasta la cota de 1000.
+'''
+
 # Muestreo logarítmico
 vals_log = [0, 10, 100, 1000, 10000, 100000, 1000000]
 combs_log = []
