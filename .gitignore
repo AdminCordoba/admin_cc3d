@@ -8,6 +8,6 @@ scripts/adhesion/screenshot_data/*
 *.gif
 *.sqlite
 *.zip
-pif
-sim 
-10_2000_2000
+*pif
+*sim
+*10_2000_2000
