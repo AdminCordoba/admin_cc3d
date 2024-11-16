@@ -29,7 +29,6 @@ Es suficiente tomar una granularidad de 3 valores a lo largo de este rango,
 i.e. 1, 10 y 100.
 Los resultados de valores mayores a 1000 son iguales, 
 por lo que es suficiente tomar valores hasta la cota de 1000.
-'''
 
 # Muestreo logarítmico
 vals_log = [0, 10, 100, 1000]
@@ -52,11 +51,10 @@ for i in range(len(combs_log)):
 print(len(combs_log_arr[goodm])) #3164
 print(len(combs_log_arr[list(~np.array(goodm))])) #13643
 print(combs_log_arr[list(~np.array(goodm))])
+'''
 
 # Muestreo uniforme
-vals_unif = np.linspace(0, 1000000, 7)
-for i in range(len(vals_unif)):
-    vals_unif[i] = math.ceil(vals_unif[i]) # o tomar el valor entero
+vals_unif = np.linspace(0, 200, 21)
 print(vals_unif)
 
 combs_unif = []
@@ -67,14 +65,17 @@ for jam in vals_unif:
                 for jbb in vals_unif:
                     combs_unif.append([jam, jbm ,jaa, jab, jbb])
 
-print(len(combs_unif)) #16807
+print(len(combs_unif)) #4084101
 combs_unif_arr = np.array(combs_unif)
 print(combs_unif_arr)
 
 goodm = []
 for i in range(len(combs_unif)):
-    goodm.append(combs_log[i][2] <= combs_log[i][0] and combs_log[i][4] <= combs_log[i][1] and combs_log[i][3] <= combs_log[i][0] and combs_log[i][3] <= combs_log[i][1])
-print(len(combs_unif_arr[goodm])) #3164
-print(len(combs_unif_arr[list(~np.array(goodm))])) #13643
+    goodm.append(combs_unif[i][2] <= (combs_unif[i][0])/2 
+                 and combs_unif[i][4] <= (combs_unif[i][1])/2 
+                 and combs_unif[i][3] <= (combs_unif[i][0])/2 
+                 and combs_unif[i][3] <= (combs_unif[i][1])/2)
+print(combs_unif_arr[goodm])
+print(len(combs_unif_arr[goodm])) #86339
+print(len(combs_unif_arr[list(~np.array(goodm))])) #3997762
 print(combs_unif_arr[list(~np.array(goodm))])
-
