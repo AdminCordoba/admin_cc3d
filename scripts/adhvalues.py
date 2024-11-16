@@ -32,7 +32,8 @@ por lo que es suficiente tomar valores hasta la cota de 1000.
 '''
 
 # Muestreo logarítmico
-vals_log = [0, 10, 100, 1000, 10000, 100000, 1000000]
+vals_log = [0, 10, 100, 1000]
+np.logspace(0, 3) # flags o funciones predeterminadas, no odificar a mano el codigo, revisar la base y exponente
 combs_log = []
 for jam in vals_log:
     for jbm in vals_log:
@@ -55,7 +56,7 @@ print(combs_log_arr[list(~np.array(goodm))])
 # Muestreo uniforme
 vals_unif = np.linspace(0, 1000000, 7)
 for i in range(len(vals_unif)):
-    vals_unif[i] = math.ceil(vals_unif[i])
+    vals_unif[i] = math.ceil(vals_unif[i]) # o tomar el valor entero
 print(vals_unif)
 
 combs_unif = []
