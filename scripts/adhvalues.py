@@ -75,7 +75,10 @@ for i in range(len(combs_unif)):
                  and combs_unif[i][4] <= (combs_unif[i][1])/2 
                  and combs_unif[i][3] <= (combs_unif[i][0])/2 
                  and combs_unif[i][3] <= (combs_unif[i][1])/2)
-print(combs_unif_arr[goodm])
 print(len(combs_unif_arr[goodm])) #86339
+sample = combs_unif_arr[goodm]
+print(sample)
 print(len(combs_unif_arr[list(~np.array(goodm))])) #3997762
 print(combs_unif_arr[list(~np.array(goodm))])
+
+

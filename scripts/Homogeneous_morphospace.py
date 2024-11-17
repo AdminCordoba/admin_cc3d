@@ -6,7 +6,7 @@ from cc3d.core.PyCoreSpecs import CenterOfMassPlugin, NeighborTrackerPlugin
 from cc3d.core.PyCoreSpecs import BlobInitializer
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
-from adhvalues import combs_unif
+from adhvalues import sample
 
 output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
 # output_dir = os.path.dirname(os.path.abspath(__file__))
@@ -73,13 +73,13 @@ def main(jam, jbm ,jaa, jab, jbb):
 
     cc3d_sim.store_lattice_snapshot(
         output_dir_name=output_dir,
-        output_file_core_name=f'sim {combs_unif[n][0]}_{combs_unif[n][1]}_{combs_unif[n][2]}_{combs_unif[n][3]}_{combs_unif[n][4]} - step'
+        output_file_core_name=f'sim_{sample[n][0]}_{sample[n][1]}_{sample[n][2]}_{sample[n][3]}_{sample[n][4]} - step'
     )
     cc3d_sim.finish()
 
 
 if __name__ == '__main__':
-    for n in trange(len(combs_unif), desc='Batch progress'):
-        main(combs_unif[n][0], combs_unif[n][1], combs_unif[n][2], combs_unif[n][3], combs_unif[n][4])
+    for n in trange(len(sample), desc='Batch progress'):
+        main(sample[n][0], sample[n][1], sample[n][2], sample[n][3], sample[n][4])
 
 # coordinates options: dir(cc3d_sim) = sim_output?, store_lattice_function.
