@@ -1,5 +1,5 @@
 import numpy as np
-import math
+#import math
 
 '''
 Microambiente?:
@@ -52,8 +52,8 @@ print(len(combs_log_arr[goodm])) #3164
 print(len(combs_log_arr[list(~np.array(goodm))])) #13643
 print(combs_log_arr[list(~np.array(goodm))])
 '''
-
-# Muestreo uniforme
+'''
+# Muestreo uniforme 'oficial'
 vals_unif = np.linspace(0, 200, 21)
 print(vals_unif)
 
@@ -80,5 +80,19 @@ sample = combs_unif_arr[goodm]
 print(sample)
 print(len(combs_unif_arr[list(~np.array(goodm))])) #3997762
 print(combs_unif_arr[list(~np.array(goodm))])
+'''
 
+# Corte de plano AA-AB (10*10)
+vals_unif = np.linspace(0, 100, 11)
+print(vals_unif)
+
+combs_unif = []
+for jaa in vals_unif:
+    for jab in vals_unif:
+        for jbb in vals_unif:
+            combs_unif.append([jaa, jab, jbb])
+
+print(len(combs_unif)) #
+combs_unif_arr = np.array(combs_unif)
+print(combs_unif_arr)
 
