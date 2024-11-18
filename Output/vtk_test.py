@@ -45,7 +45,7 @@ for file in range(2):
   ids = np.array(point_ids).reshape(int(nx), int(ny))
   # plot the cells where id == x for x in the first 5 ids
   _ids = list(set(point_ids))
-  m = [ids == x for x in _ids[:100]]
+  m = [ids == x for x in _ids]
   m = [mm*(i+1) for i,mm in enumerate(m)]
   plt.imshow(sum(m))
   plt.show()
