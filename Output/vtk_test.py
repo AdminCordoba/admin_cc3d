@@ -1,15 +1,17 @@
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 from os import listdir
-from os.path import join, isfile
+from os.path import dirname, join, isfile
 import re
 
-'''
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/'
 onlyfiles = [f for f in listdir(output_dir) if isfile(join(output_dir, f))]
-print(onlyfiles)
 
-for filename in range(len(onlyfiles)):
+for file in range(2):
+  filename = join(dirname(output_dir), onlyfiles[file])
+  print(filename)
   with open(filename, "r") as f:
     lines = f.readlines()
 
@@ -52,10 +54,9 @@ for filename in range(len(onlyfiles)):
   # plot all the cells
   plt.imshow(types)
   pass
+
 '''
-
-filename = "-4_0_-8.vtk"
-
+filename = "/home/admincordoba/Documents/Adhesividad/Output/sim 0_10_100_100_1000000 - step_10000.vtk"
 with open(filename, "r") as f:
   lines = f.readlines()
 
@@ -64,7 +65,7 @@ with open(filename, "r") as f:
   point_types = []
   point_ids = []
   nx, ny = 0, 0
-  
+
   #iterate over the lines
   for line in lines:
     # if line contains numbers pass
@@ -93,9 +94,12 @@ _ids = list(set(point_ids))
 m = [ids == x for x in _ids[:100]]
 m = [mm*(i+1) for i,mm in enumerate(m)]
 plt.imshow(sum(m))
-
+plt.show()
+print("****1")
 types = np.array(point_types).reshape(int(nx), int(ny))
 # plot all the cells
 plt.imshow(types)
-
+plt.show()
+print("****2")
 pass
+'''
