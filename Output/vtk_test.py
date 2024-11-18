@@ -1,10 +1,9 @@
-import matplotlib
-matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 from os import listdir
 from os.path import dirname, join, isfile
 import re
+# QT_QPA_PLATFORM=xcb python3 vtk_test.py
 
 output_dir = '/home/admincordoba/Documents/Adhesividad/Output/'
 onlyfiles = [f for f in listdir(output_dir) if isfile(join(output_dir, f))]
@@ -49,10 +48,14 @@ for file in range(2):
   m = [ids == x for x in _ids[:100]]
   m = [mm*(i+1) for i,mm in enumerate(m)]
   plt.imshow(sum(m))
+  plt.show()
+  print("***1")
 
   types = np.array(point_types).reshape(int(nx), int(ny))
   # plot all the cells
   plt.imshow(types)
+  plt.show()
+  print("***2")
   pass
 
 '''
