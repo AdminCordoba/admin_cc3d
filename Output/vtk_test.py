@@ -5,10 +5,11 @@ from os.path import dirname, join, isfile
 import re
 # QT_QPA_PLATFORM=xcb python3 vtk_test.py
 
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra1/'
+figures_dir = '/home/admincordoba/Documents/Adhesividad/Figures/muestra1/'
 onlyfiles = [f for f in listdir(output_dir) if isfile(join(output_dir, f))]
 
-for file in range(2):
+for file in range(122):
   filename = join(dirname(output_dir), onlyfiles[file])
   print(filename)
   with open(filename, "r") as f:
@@ -48,13 +49,19 @@ for file in range(2):
   m = [ids == x for x in _ids]
   m = [mm*(i+1) for i,mm in enumerate(m)]
   plt.imshow(sum(m))
-  plt.show()
+  figname = join(dirname(figures_dir), onlyfiles[file][:-4])
+  figname = figname + '-ids.png'
+  print(figname)
+  plt.savefig(figname)
   print("***1")
 
   types = np.array(point_types).reshape(int(nx), int(ny))
   # plot all the cells
   plt.imshow(types)
-  plt.show()
+  figname = join(dirname(figures_dir), onlyfiles[file][:-4])
+  figname = figname + '-types.png'
+  print(figname)
+  plt.savefig(figname)
   print("***2")
   pass
 
