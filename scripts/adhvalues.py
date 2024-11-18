@@ -92,7 +92,10 @@ for jaa in vals_unif:
         for jbb in vals_unif:
             combs_unif.append([jaa, jab, jbb])
 
-print(len(combs_unif)) #
+print(len(combs_unif)) #1331
 combs_unif_arr = np.array(combs_unif)
 print(combs_unif_arr)
+
+sample = combs_unif_arr
+print(sample)
 
