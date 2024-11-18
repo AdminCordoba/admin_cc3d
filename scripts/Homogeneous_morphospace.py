@@ -8,17 +8,17 @@ from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 from adhvalues import sample
 
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra1'
 # output_dir = os.path.dirname(os.path.abspath(__file__))
 
 CompuCell.CC3DLogger.get().disableConsoleLogging()
 
-num_steps = 10000
+num_steps = 5000
 
 def main(jam, jbm ,jaa, jab, jbb):
-    dim_x = dim_y = 150
+    dim_x = dim_y = 100
     specs = [
-        Metadata(num_processors=4),
+        Metadata(num_processors=8),
         PottsCore(dim_x=dim_x,
                   dim_y=dim_y,
                   neighbor_order=1,
@@ -60,7 +60,7 @@ def main(jam, jbm ,jaa, jab, jbb):
     specs.append(connect_specs)
 
     blob_init_specs = BlobInitializer()
-    blob_init_specs.region_new(width=5, radius=65, center=(75, 75, 0), gap=0, cell_types=cell_types)
+    blob_init_specs.region_new(width=5, radius=40, center=(50, 50, 0), gap=0, cell_types=cell_types)
     specs.append(blob_init_specs)
 
     cc3d_sim = CC3DSimService()
@@ -73,13 +73,13 @@ def main(jam, jbm ,jaa, jab, jbb):
 
     cc3d_sim.store_lattice_snapshot(
         output_dir_name=output_dir,
-        output_file_core_name=f'sim_{sample[n][0]}_{sample[n][1]}_{sample[n][2]}_{sample[n][3]}_{sample[n][4]} - step'
+        output_file_core_name=f'sim_{200}_{200}_{sample[n][0]}_{sample[n][1]}_{sample[n][2]}-step'
     )
     cc3d_sim.finish()
 
 
 if __name__ == '__main__':
     for n in trange(len(sample), desc='Batch progress'):
-        main(sample[n][0], sample[n][1], sample[n][2], sample[n][3], sample[n][4])
+        main(200, 200, sample[n][0], sample[n][1], sample[n][2])
 
 # coordinates options: dir(cc3d_sim) = sim_output?, store_lattice_function.
