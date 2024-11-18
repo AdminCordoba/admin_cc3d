@@ -2,7 +2,7 @@ from os import listdir
 from os.path import join, isfile
 from cc3d.CompuCellSetup.CC3DRenderer import CC3DRenderer, standard_lds_file, standard_screenshot_file
 
-sim_dir = '/home/admincordoba/Documents/Adhesividad/scripts/homo_morph'
+sim_dir = '/home/admincordoba/Documents/Adhesividad/scripts/Homogeneous_morphospace.py'
 output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
 render_dir_abs = '/home/admincordoba/Documents/Adhesividad/Figures'
 onlyfiles = [f for f in listdir(output_dir) if isfile(join(output_dir, f))]
