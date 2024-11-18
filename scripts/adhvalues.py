@@ -84,6 +84,7 @@ print(combs_unif_arr[list(~np.array(goodm))])
 
 # Corte de plano AA-AB (10*10)
 vals_unif = np.linspace(0, 100, 11)
+vals_unif = [int(n) for n in vals_unif]
 print(vals_unif)
 
 combs_unif = []
