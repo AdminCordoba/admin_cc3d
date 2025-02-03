@@ -7,16 +7,17 @@ from cc3d.core.PyCoreSpecs import BlobInitializer
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 from adhvalues import sample
+from annealing import TempAnnealingSteppable
 
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra1'
-# output_dir = os.path.dirname(os.path.abspath(__file__))
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra2'
 
 CompuCell.CC3DLogger.get().disableConsoleLogging()
 
-num_steps = 5000
+num_steps = 20000
 
 def main(jam, jbm ,jaa, jab, jbb):
     dim_x = dim_y = 100
+    #pottstemp = 10
     specs = [
         Metadata(num_processors=8),
         PottsCore(dim_x=dim_x,
@@ -26,18 +27,18 @@ def main(jam, jbm ,jaa, jab, jbb):
                   boundary_y="NoFlux",
                   fluctuation_amplitude=10)
     ]
-
+    
     cell_types = ["a", "b"]
     specs.append(CellTypePlugin(*cell_types))
 
     volume_specs = VolumePlugin()
     for ct in cell_types:
-        volume_specs.param_new(ct, target_volume=50, lambda_volume=2)
+        volume_specs.param_new(ct, target_volume=50, lambda_volume=5)
     specs.append(volume_specs)
 
     surface_specs = SurfacePlugin()
     for ct in cell_types:
-        surface_specs.param_new(ct, target_surface=20, lambda_surface=2)
+        surface_specs.param_new(ct, target_surface=20, lambda_surface=5)
     specs.append(surface_specs)
 
     centroid_specs = CenterOfMassPlugin()
@@ -65,6 +66,7 @@ def main(jam, jbm ,jaa, jab, jbb):
 
     cc3d_sim = CC3DSimService()
     cc3d_sim.register_specs(specs)
+    #cc3d_sim.register_steppable(steppable=TempAnnealingSteppable, frequency=1)
     cc3d_sim.run()
     cc3d_sim.init()
     cc3d_sim.start()
@@ -73,8 +75,8 @@ def main(jam, jbm ,jaa, jab, jbb):
 
     cc3d_sim.store_lattice_snapshot(
         output_dir_name=output_dir,
-        output_file_core_name=f'sim_{200}_{200}_{sample[n][0]}_{sample[n][1]}_{sample[n][2]}-step'
-    )
+        output_file_core_name=f'sim_{jaa}_{jab}_{jbb}')
+    
     cc3d_sim.finish()
 
 
