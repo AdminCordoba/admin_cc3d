@@ -7,13 +7,13 @@ from cc3d.core.PyCoreSpecs import BlobInitializer
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 from adhvalues import sample
-from annealing import TempAnnealingSteppable
+#from annealing import TempAnnealingSteppable
 
 output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_21x21'
 
 CompuCell.CC3DLogger.get().disableConsoleLogging()
 
-num_steps = 20000
+num_steps = 10000
 
 def main(jam, jbm ,jaa, jab, jbb):
     dim_x = dim_y = 100
