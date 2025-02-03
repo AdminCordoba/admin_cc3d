@@ -5,8 +5,8 @@ from os.path import dirname, join, isfile
 import re
 # QT_QPA_PLATFORM=xcb python3 vtk_test.py
 
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra1/'
-figures_dir = '/home/admincordoba/Documents/Adhesividad/Figures/muestra1/'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra1-2/'
+figures_dir = '/home/admincordoba/Documents/Adhesividad/Figures/muestra1-2/'
 onlyfiles = [f for f in listdir(output_dir) if isfile(join(output_dir, f))]
 
 plots = {}
