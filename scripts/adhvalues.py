@@ -82,19 +82,16 @@ print(combs_unif_arr[list(~np.array(goodm))])
 '''
 
 # Corte de plano AA-AB (10*10)
-vals_unif = np.linspace(0, 100, 2)
-vals_unif = [int(n) for n in vals_unif]
-print(vals_unif)
+vals = np.linspace(0, 100, 2)
+vals = [int(n) for n in vals]
+print(vals)
 
-combs_unif = []
-for jaa in vals_unif:
-    for jab in vals_unif:
-        for jbb in vals_unif:
-            combs_unif.append([jaa, jab, jbb])
+combs = []
+for jaa in vals:
+    for jab in vals:
+        for jbb in vals:
+            combs.append([jaa, jab, jbb])
 
-print(len(combs_unif)) #1331
-combs_unif_arr = np.array(combs_unif)
-print(combs_unif_arr)
-
-sample = combs_unif_arr[0:2]
-print(sample)
+print(len(combs)) #1331
+combs = np.array(combs)
+print(combs)
