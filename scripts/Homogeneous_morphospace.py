@@ -6,7 +6,7 @@ from cc3d.core.PyCoreSpecs import CenterOfMassPlugin, NeighborTrackerPlugin
 from cc3d.core.PyCoreSpecs import BlobInitializer
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
-from adhvalues import sample
+from adhvalues import combs
 #from annealing import TempAnnealingSteppable
 
 output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_21x21'
@@ -81,7 +81,7 @@ def main(jam, jbm ,jaa, jab, jbb):
 
 
 if __name__ == '__main__':
-    for n in trange(len(sample), desc='Batch progress'):
-        main(200, 200, sample[n][0], sample[n][1], sample[n][2])
+    for n in trange(len(combs), desc='Batch progress'):
+        main(200, 200, combs[n][0], combs[n][1], combs[n][2])
 
 # coordinates options: dir(cc3d_sim) = sim_output?, store_lattice_function.
