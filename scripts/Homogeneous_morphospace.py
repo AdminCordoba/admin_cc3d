@@ -9,7 +9,7 @@ from tqdm.auto import trange
 from adhvalues import combs
 #from annealing import TempAnnealingSteppable
 
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_21x21'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_6x6'
 
 CompuCell.CC3DLogger.get().disableConsoleLogging()
 
