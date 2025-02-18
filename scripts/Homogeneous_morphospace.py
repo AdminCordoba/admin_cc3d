@@ -7,17 +7,17 @@ from cc3d.core.PyCoreSpecs import BlobInitializer
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 from adhvalues import combs
-#from annealing import TempAnnealingSteppable
+from annealing import TempAnnealingSteppable
 
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_6x6'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
 
 CompuCell.CC3DLogger.get().disableConsoleLogging()
 
-num_steps = 10000
+num_steps = 15
 
 def main(jam, jbm ,jaa, jab, jbb):
     dim_x = dim_y = 100
-    #pottstemp = 10
+    pottstemp = 10
     specs = [
         Metadata(num_processors=8),
         PottsCore(dim_x=dim_x,
@@ -25,7 +25,7 @@ def main(jam, jbm ,jaa, jab, jbb):
                   neighbor_order=1,
                   boundary_x="NoFlux",
                   boundary_y="NoFlux",
-                  fluctuation_amplitude=10)
+                  fluctuation_amplitude=pottstemp)
     ]
     
     cell_types = ["a", "b"]
@@ -66,7 +66,7 @@ def main(jam, jbm ,jaa, jab, jbb):
 
     cc3d_sim = CC3DSimService()
     cc3d_sim.register_specs(specs)
-    #cc3d_sim.register_steppable(steppable=TempAnnealingSteppable, frequency=1)
+    cc3d_sim.register_steppable(steppable=TempAnnealingSteppable, frequency=1)
     cc3d_sim.run()
     cc3d_sim.init()
     cc3d_sim.start()
