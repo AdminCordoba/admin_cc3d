@@ -62,12 +62,6 @@ def main(jaa, jab, jbb):
     cc3d_sim.init()
     cc3d_sim.start()
 
-    # Show a single frame to visualize simulation data as it is generated.
-    cc3d_sim.visualize()
-
-    # Wait for the user to trigger execution
-    input('Press any key to continue...')
-
     # Execute num_steps
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
@@ -78,9 +72,6 @@ def main(jaa, jab, jbb):
     
     cc3d_sim.finish()
 
-# if __name__ == '__main__':
-#     for n in trange(len(combs), desc='Batch progress'):
-#         main(combs[n][0], combs[n][1], combs[n][2])
-
 if __name__ == '__main__':
-    main(10, 10, 10)
+    for n in trange(len(combs), desc='Batch progress'):
+        main(combs[n][0], combs[n][1], combs[n][2])
