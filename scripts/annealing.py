@@ -8,14 +8,15 @@ class TempAnnealingSteppable(SteppableBasePy):
 
     def start(self):
         print("TempAnnealingSteppable")
+        print(self.cell_list.inventory.getCellInventorySize())
 
     def step(self, mcs):
-
+        return
         # cycle 1
-        match mcs:
-            case 0:
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(0)
-        print(f'Step:{mcs}, changed temp to {PottsCore.fluctuation_amplitude_const}')
+        # match mcs:
+        #     case 0:
+        #         self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(0)
+        # print(f'Step:{mcs}, changed temp to {}')
         # elif mcs > 3000 and mcs <= 6000 and mcs % 10 == 0:
         #     pottstemp = float(pottstemp) - 0.20
         #     print(f'Step:{mcs}, changed temp to {pottstemp}')
