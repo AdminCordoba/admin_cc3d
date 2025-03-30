@@ -4,11 +4,11 @@ from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
 from cc3d.core.PyCoreSpecs import UniformInitializer
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
-from adhvalues import combs
+#from adhvalues import combs
 from annealing import TempAnnealingSteppable
 
 output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
-num_steps = 10
+num_steps = 20000
 
 def main(jaa, jab, jbb):
     dim_x = dim_y = 100
@@ -49,10 +49,11 @@ def main(jaa, jab, jbb):
     specs.append(connect_specs)
 
     unif_init_specs = UniformInitializer()
-    unif_init_specs.region_new(width=5, pt_min=(0, 0, 0), pt_max=(int(dim_x/2), dim_y, 1),
-                               cell_types=["a"])
-    unif_init_specs.region_new(width=5, pt_min=(int(dim_x/2), 0, 0), pt_max=(dim_x, dim_y, 1),
-                               cell_types=["b"])
+    unif_init_specs.region_new(width=5, pt_min=(0,0,0), pt_max=(dim_x, dim_y, 1), cell_types=["a", "b"])
+    # unif_init_specs.region_new(width=5, pt_min=(0, 0, 0), pt_max=(int(dim_x/2), dim_y, 1),
+    #                            cell_types=["a"])
+    # unif_init_specs.region_new(width=5, pt_min=(int(dim_x/2), 0, 0), pt_max=(dim_x, dim_y, 1),
+    #                            cell_types=["b"])
     specs.append(unif_init_specs)
 
     cc3d_sim = CC3DSimService()
