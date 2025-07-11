@@ -7,7 +7,7 @@ import itertools
 cell_types = ["a", "b"]
 
 # 2 alleles per cell type
-num_alleles = list(digits[1:4])
+num_alleles = list(digits[1:3])
 
 # alleles = ["a1", "a2", "b1", "b2"]
 alleles = []
