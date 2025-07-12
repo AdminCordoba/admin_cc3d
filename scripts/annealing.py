@@ -1,8 +1,13 @@
-# Annealing: 2 cycles
+# Annealing: 2 cycle_lens
 from cc3d.core.PySteppables import *
 from cc3d.core.PyCoreSpecs import *
 
 pottstemp = 10
+cycle_len = 100
+num_cycles = 2
+
+for i in range(1, num_cycles+1):
+    print(i)
 
 class TempAnnealingSteppable(SteppableBasePy):
     def __init__(self, frequency=1):
@@ -16,19 +21,19 @@ class TempAnnealingSteppable(SteppableBasePy):
     def step(self, mcs):
         # cycle 1
         match mcs:
-            case 0 | 9000:
+            case _ if mcs == 0 or mcs == cycle_len:
                 pottstemp = 70
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 3000 and mcs <= 6000 and mcs % 10 == 0:
+            case _ if mcs > (cycle_len/(1/3)) and mcs <= (cycle_len/(2/3)) and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.20
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 6000 and mcs <= 8000 and mcs % 10 == 0:
+            case _ if mcs > (cycle_len/(2/3)) and mcs <= (cycle_len/(8/9)) and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.05
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 8000 and mcs < 9000 and mcs % 100 == 0:
+            case _ if mcs > (cycle_len/(8/9)) and mcs < cycle_len and mcs % 100 == 0:
                 pottstemp = 0
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
