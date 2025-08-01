@@ -3,11 +3,8 @@ from cc3d.core.PySteppables import *
 from cc3d.core.PyCoreSpecs import *
 
 pottstemp = 10
-cycle_len = 100
-num_cycles = 2
-
-for i in range(1, num_cycles+1):
-    print(i)
+# cycle_len = 100
+# num_cycles = 2
 
 class TempAnnealingSteppable(SteppableBasePy):
     def __init__(self, frequency=1):

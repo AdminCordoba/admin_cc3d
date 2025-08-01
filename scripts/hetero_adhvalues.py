@@ -17,6 +17,6 @@ for t in cell_types:
 print(alleles)
 
 js = ["".join(a) for a in itertools.combinations_with_replacement(alleles, r=2)]
-js = ["j" + item for item in js]
+js = [item for item in js]
 print(len(js))
 print(js)
