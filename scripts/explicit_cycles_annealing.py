@@ -11,37 +11,42 @@ class TempAnnealingSteppable(SteppableBasePy):
     def start(self):
         print(f'Number of cells: {self.cell_list.inventory.getCellInventorySize()}')
         print("TempAnnealingSteppable")
-        print(f'Pottstemp: {pottstemp}')
 
     def step(self, mcs):
+        global pottstemp
+        print(f'Pottstemp (steppable): {pottstemp}')
         # cycle 1
         match mcs:
-            case 0 | 9000:
+            case 0:
                 pottstemp = 70
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 3000 and mcs <= 6000 and mcs % 10 == 0:
+            case _ if mcs > 300 and mcs <= 600 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.20
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 6000 and mcs <= 8000 and mcs % 10 == 0:
+            case _ if mcs > 600 and mcs <= 800 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.05
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 8000 and mcs < 9000 and mcs % 100 == 0:
+            case _ if mcs > 800 and mcs < 900 and mcs % 100 == 0:
                 pottstemp = 0
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
         # cycle 2
-            case _ if mcs > 11000 and mcs <= 14000 and mcs % 10 == 0:
+            case 900:
+                pottstemp = 70
+                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+            case _ if mcs > 1100 and mcs <= 1400 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.20
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 14000 and mcs <= 17000 and mcs % 10 == 0:
+            case _ if mcs > 1400 and mcs <= 1700 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.05
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 17000 and mcs % 100 == 0:
+            case _ if mcs > 1700 and mcs % 100 == 0:
                 pottstemp = 0
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
