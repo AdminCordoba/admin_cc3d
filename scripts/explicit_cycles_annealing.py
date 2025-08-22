@@ -1,53 +1,64 @@
-# Annealing: 2 cycles
 from cc3d.core.PySteppables import *
 from cc3d.core.PyCoreSpecs import *
 
 pottstemp = 10
 
+###################################
+# Temperature Annealing Steppable #
+###################################
 class TempAnnealingSteppable(SteppableBasePy):
     def __init__(self, frequency=1):
         SteppableBasePy.__init__(self, frequency)
 
     def start(self):
+        # Print number of cells and check that steppable is called at start of simulation
         print(f'Number of cells: {self.cell_list.inventory.getCellInventorySize()}')
         print("TempAnnealingSteppable")
 
     def step(self, mcs):
+        # Every step, temperature is printed out and mcs is matched against several cases in which
+        # temperature is changed
         global pottstemp
         print(f'Pottstemp (steppable): {pottstemp}')
-        # cycle 1
+        # 1st cycle: during the first 499 steps the temperature is set at 10 in the main function in
+        # the homo_morphospace_singleSim script. At step 500, temperature is changed to 500. We are currently
+        # working with a temperature of 500 because we want to be able to clearly see when the simulation's
+        # behaviour changes. After 1000 steps, the 'cool-down' proccess begins, where temperature is slowly
+        # decreased. After 4000 steps the temperature is set again to 10, in order to stabilize the pattern.
         match mcs:
-            case 0:
-                pottstemp = 70
+            case 500:
+                pottstemp = 500
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 300 and mcs <= 600 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 0.20
+            case _ if mcs > 1500 and mcs <= 3000 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 2.00
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 600 and mcs <= 800 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 0.05
+            case _ if mcs > 3000 and mcs <= 4000 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 1.50
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 800 and mcs < 900 and mcs % 100 == 0:
-                pottstemp = 0
+            case _ if mcs > 4000 and mcs < 4500 and mcs % 100 == 0:
+                pottstemp = 10
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-        # cycle 2
-            case 900:
-                pottstemp = 70
+        # 2nd cycle: after 500 steps of stabilizing at a temperature of 10, a second cycle is repeated
+        # where the temperature is increased again to 500, and after a 1000 steps slowly decreased, until
+        # set again to 10.
+            case 4500:
+                pottstemp = 500
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 1100 and mcs <= 1400 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 0.20
+            case _ if mcs > 5500 and mcs <= 7000 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 2.00
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 1400 and mcs <= 1700 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 0.05
+            case _ if mcs > 7000 and mcs <= 8000 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 1.50
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs > 1700 and mcs % 100 == 0:
-                pottstemp = 0
+            case _ if mcs > 8000 and mcs % 100 == 0:
+                pottstemp = 10
                 self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
 

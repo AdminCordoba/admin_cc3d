@@ -1,17 +1,22 @@
 from cc3d.core.PyCoreSpecs import Metadata, PottsCore
 from cc3d.core.PyCoreSpecs import CellTypePlugin, VolumePlugin, SurfacePlugin
 from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
-from cc3d.core.PyCoreSpecs import UniformInitializer, BlobInitializer
+from cc3d.core.PyCoreSpecs import BlobInitializer, PIFInitializer
 from cc3d.core.PySteppables import *
 from explicit_cycles_annealing import TempAnnealingSteppable
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
-#from adhvalues import combs
 
 #output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
-num_steps = 2000
+num_steps = 10000
 
 def main(jaa, jab, jbb):
+    ###############
+    # Basic setup #
+    ###############
+    # Start a list of core specs that define the simulation by specifying a two-dimensional simulation
+    # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
+    # temperature.
     dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
@@ -23,19 +28,36 @@ def main(jaa, jab, jbb):
                   fluctuation_amplitude=10)
     ]
 
+    ##############
+    # Cell Types #
+    ##############
+    # Define two cell types.
     cell_types = ["a", "b"]
     specs.append(CellTypePlugin(*cell_types))
 
+    #####################
+    # Volume Constraint #
+    #####################
+    # Assign a volume constraint to all cell types.
     volume_specs = VolumePlugin()
     for ct in cell_types:
-        volume_specs.param_new(ct, target_volume=50, lambda_volume=5)
+        volume_specs.param_new(ct, target_volume=50, lambda_volume=1)
     specs.append(volume_specs)
 
-    surface_specs = SurfacePlugin()
-    for ct in cell_types:
-        surface_specs.param_new(ct, target_surface=20, lambda_surface=5)
-    specs.append(surface_specs)
+    #####################
+    # Surface Constraint #
+    #####################
+    # Assign a surface constraint to all cell types, so that in combination with volume constraint, we
+    # 'push' the cells to a round form. Not currently in use, while we figure out the annealing proccess.
+    # surface_specs = SurfacePlugin()
+    # for ct in cell_types:
+    #     surface_specs.param_new(ct, target_surface=20, lambda_surface=1)
+    # specs.append(surface_specs)
 
+    ############
+    # Adhesion #
+    ############
+    # Assign adhesion variables to all cell-type interactions.
     contact_specs = ContactPlugin(neighbor_order=2)
     contact_specs.param_new(type_1="Medium", type_2="a", energy=200)
     contact_specs.param_new(type_1="Medium", type_2="b", energy=200)
@@ -44,16 +66,30 @@ def main(jaa, jab, jbb):
     contact_specs.param_new(type_1="b", type_2="b", energy=jbb)
     specs.append(contact_specs)
 
+    ###########################
+    # Connectivity constraint #
+    ###########################
+    # Connectivity plugin keeps cells cohesive, meaning that pixels of the same cell don't separate.
     connect_specs = ConnectivityGlobalPlugin(fast=True)
     connect_specs.cell_type_append("a")
     connect_specs.cell_type_append("b")
     specs.append(connect_specs)
 
-    blob_init_specs = BlobInitializer()
-    blob_init_specs.region_new(gap=0, width=5, radius=45, center=(50,50,0), cell_types=["a", "b"])
-    # unif_init_specs.region_new(width=10, pt_min=(0,0,0), pt_max=(dim_x, dim_y, 1), cell_types=["a", "b"])
-    specs.append(blob_init_specs)
+    ####################################
+    # Cell Distribution Initialization #
+    ####################################
+    # Initialize cells over the entire domain. We are using Blob-initializer right now, but we have tried
+    # uniform and PIF initializer before.
+    init_specs = BlobInitializer()
+    init_specs.region_new(gap=0, width=8, radius=40, center=(50,50,0), cell_types=["a", "b"])
+    specs.append(init_specs)
+    # init_specs.region_new(width=10, pt_min=(0,0,0), pt_max=(dim_x, dim_y, 1), cell_types=["a", "b"])
+    # init_specs = PIFInitializer(pif_name='/home/admincordoba/Documents/Adhesividad/scripts/experiment.pif')
 
+    #####################
+    # Simulation Launch #
+    #####################
+    # Initialize a CC3D simulation service instance and register all simulation specification.
     cc3d_sim = CC3DSimService()
     cc3d_sim.register_specs(specs)
     cc3d_sim.register_steppable(steppable=TempAnnealingSteppable, frequency=1)
@@ -61,29 +97,40 @@ def main(jaa, jab, jbb):
     cc3d_sim.init()
     cc3d_sim.start()
 
+    #################
+    # Visualization #
+    #################
     # Show a single frame to visualize simulation data as it is generated.
     cc3d_sim.visualize()
 
+    #############
+    # Execution #
+    #############
     # Wait for the user to trigger execution
     input('Press any key to continue...')
 
-    # Execute num_steps
+    # Execute num_steps and check current temperature
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
         print('Pottstemp (main script):' + str(specs[1].__dict__['spec_dict']['fluctuation_amplitude']))
-        
+
+    ################
+    # Data Storage #
+    ################
+    # Store the final cell-id and cell-type positions. Currently not in use, until annealing is figured out.
     # cc3d_sim.store_lattice_snapshot(
     #     output_dir_name=output_dir,
     #     output_file_core_name=f'sim_{jaa}_{jab}_{jbb}')
     
+    #####################
+    # Finish simulation #
+    #####################
     cc3d_sim.finish()
 
-# if __name__ == '__main__':
-#     for n in trange(len(combs), desc='Batch progress'):
-#         main(combs[n][0], combs[n][1], combs[n][2])
-
+# Execute simulation with given ahdesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    main(10, 100, 10)
+    main(10, 80, 10)
+
 
 # Métodos que explore para imprimir la temperatura
 # print(specs[1].__getattribute__)
