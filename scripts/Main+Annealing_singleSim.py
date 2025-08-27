@@ -121,7 +121,7 @@ def main(jaa, jab, jbb):
         # begins, where temperature is slowly decreased. After 4000 steps the temperature is set again to 10,
         # in order to stabilize the pattern.
         match mcs:
-            case 500:
+            case 50:
                 anntemp = 500
                 specs[1].__dict__['spec_dict']['fluctuation_amplitude']=anntemp
                 print('Step:' + str(mcs) + ', changed temp to '+ str(specs[1].__dict__['spec_dict']['fluctuation_amplitude']))
