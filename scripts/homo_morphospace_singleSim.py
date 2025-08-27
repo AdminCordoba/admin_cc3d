@@ -48,11 +48,11 @@ def main(jaa, jab, jbb):
     # Surface Constraint #
     #####################
     # Assign a surface constraint to all cell types, so that in combination with volume constraint, we
-    # 'push' the cells to a round form. Not currently in use, while we figure out the annealing proccess.
-    # surface_specs = SurfacePlugin()
-    # for ct in cell_types:
-    #     surface_specs.param_new(ct, target_surface=20, lambda_surface=1)
-    # specs.append(surface_specs)
+    # 'push' the cells to a round form.
+    surface_specs = SurfacePlugin()
+    for ct in cell_types:
+        surface_specs.param_new(ct, target_surface=20, lambda_surface=1)
+    specs.append(surface_specs)
 
     ############
     # Adhesion #
@@ -110,9 +110,9 @@ def main(jaa, jab, jbb):
     input('Press any key to continue...')
 
     # Execute num_steps and check current temperature
-    for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
+    for mcs in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
-        print('Pottstemp (main script):' + str(specs[1].__dict__['spec_dict']['fluctuation_amplitude']))
+        # print('Pottstemp (main script):' + str(specs[1].__dict__['spec_dict']['fluctuation_amplitude']))
 
     ################
     # Data Storage #

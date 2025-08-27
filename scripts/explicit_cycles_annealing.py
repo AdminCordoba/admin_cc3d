@@ -27,40 +27,48 @@ class TempAnnealingSteppable(SteppableBasePy):
         # decreased. After 4000 steps the temperature is set again to 10, in order to stabilize the pattern.
         match mcs:
             case 500:
-                pottstemp = 500
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                pottstemp = 70
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
             case _ if mcs > 1500 and mcs <= 3000 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 2.00
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                pottstemp = float(pottstemp) - 0.20
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
             case _ if mcs > 3000 and mcs <= 4000 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 1.50
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                pottstemp = float(pottstemp) - 0.05
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
             case _ if mcs > 4000 and mcs < 4500 and mcs % 100 == 0:
                 pottstemp = 10
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
         # 2nd cycle: after 500 steps of stabilizing at a temperature of 10, a second cycle is repeated
         # where the temperature is increased again to 500, and after a 1000 steps slowly decreased, until
         # set again to 10.
             case 4500:
-                pottstemp = 500
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                pottstemp = 70
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
             case _ if mcs > 5500 and mcs <= 7000 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 2.00
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                pottstemp = float(pottstemp) - 0.20
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
             case _ if mcs > 7000 and mcs <= 8000 and mcs % 10 == 0:
-                pottstemp = float(pottstemp) - 1.50
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                pottstemp = float(pottstemp) - 0.05
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
             case _ if mcs > 8000 and mcs % 100 == 0:
                 pottstemp = 10
-                self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-                print(f'Step:{mcs}, changed temp to {pottstemp}')
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
 
     def finish(self):
         return
