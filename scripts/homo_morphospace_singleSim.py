@@ -1,14 +1,17 @@
+import os
 from cc3d.core.PyCoreSpecs import Metadata, PottsCore
 from cc3d.core.PyCoreSpecs import CellTypePlugin, VolumePlugin, SurfacePlugin
 from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
-from cc3d.core.PyCoreSpecs import BlobInitializer, PIFInitializer
+from cc3d.core.PyCoreSpecs import PIFInitializer
 from cc3d.core.PySteppables import *
 from explicit_cycles_annealing import TempAnnealingSteppable
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 
+os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
 #output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
-num_steps = 10000
+
+num_steps = 11000
 
 def main(jaa, jab, jbb):
     ###############
@@ -26,7 +29,7 @@ def main(jaa, jab, jbb):
                   boundary_x="NoFlux",
                   boundary_y="NoFlux",
                   fluctuation_amplitude=10)
-    ]
+                  ]
 
     ##############
     # Cell Types #
@@ -78,13 +81,11 @@ def main(jaa, jab, jbb):
     ####################################
     # Cell Distribution Initialization #
     ####################################
-    # Initialize cells over the entire domain. We are using Blob-initializer right now, but we have tried
-    # uniform and PIF initializer before.
-    init_specs = BlobInitializer()
-    init_specs.region_new(gap=0, width=8, radius=40, center=(50,50,0), cell_types=["a", "b"])
+    # Initialize cells over the entire domain.
+    init_specs = PIFInitializer(pif_name='checkerboard.pif')
     specs.append(init_specs)
+    # init_specs.region_new(gap=0, width=8, radius=40, center=(50,50,0), cell_types=["a", "b"])
     # init_specs.region_new(width=10, pt_min=(0,0,0), pt_max=(dim_x, dim_y, 1), cell_types=["a", "b"])
-    # init_specs = PIFInitializer(pif_name='/home/admincordoba/Documents/Adhesividad/scripts/experiment.pif')
 
     #####################
     # Simulation Launch #
@@ -110,7 +111,7 @@ def main(jaa, jab, jbb):
     input('Press any key to continue...')
 
     # Execute num_steps and check current temperature
-    for mcs in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
+    for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
         # print('Pottstemp (main script):' + str(specs[1].__dict__['spec_dict']['fluctuation_amplitude']))
 
@@ -130,31 +131,3 @@ def main(jaa, jab, jbb):
 # Execute simulation with given ahdesion values (jaa, jab, jbb)
 if __name__ == '__main__':
     main(10, 80, 10)
-
-
-# Métodos que explore para imprimir la temperatura
-# print(specs[1].__getattribute__)
-# print(specs[1].__getstate__)
-# print(specs[1].check_dict)
-# print(specs[1].check_inputs)
-# print(specs[1].core)
-# print(specs[1].core_accesor_name)
-# print(specs[1].energy_function_calculator_stat)
-# print(specs[1].fluctuation_amplitude_const)
-# print(specs[1].fluctution_amplitude_function)
-# print(specs[1].fluctuation_amplitude_type)
-# print(specs[1].get_pottse)
-# print(specs[1].spec_dict)
-# print(specs[1].steps)
-# self.specs.registry.core_specs["potts"].fluctuation_amplitude_const(pottstemp)
-
-# ['__abstractmethods__', '__annotations__', '__class__', '__delattr__', '__dict__', '__dir__', '__doc__', 
-# '__eq__', '__format__', '__ge__', '__getattribute__', '__getstate__', '__gt__', '__hash__', '__init__', 
-# '__init_subclass__', '__le__', '__lt__', '__module__', '__ne__', '__new__', '__reduce__', '__reduce_ex__', 
-# '__repr__', '__setattr__', '__setstate__', '__sizeof__', '__slots__', '__str__', '__subclasshook__', 
-# '__weakref__', '_abc_impl', '_el', 'anneal', 'boundary_x', 'boundary_y', 'boundary_z', 'check_dict', 
-# 'check_inputs', 'core', 'core_accessor_name', 'depends_on', 'dim_x', 'dim_y', 'dim_z', 
-# 'energy_function_calculator_stat', 'find_xml_by_attr', 'fluctuation_amplitude_const', 
-# 'fluctuation_amplitude_function', 'fluctuation_amplitude_type', 'from_xml', 'from_xml_str', 
-# 'generate_header', 'get_potts', 'lattice_type', 'name', 'neighbor_order', 'offset', 'random_seed', 
-# 'registered_name', 'spec_dict', 'steer', 'steps', 'type', 'validate', 'xml']

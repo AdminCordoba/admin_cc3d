@@ -1,16 +1,26 @@
+import os
 from cc3d.core.PyCoreSpecs import Metadata, PottsCore
 from cc3d.core.PyCoreSpecs import CellTypePlugin, VolumePlugin, SurfacePlugin
 from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
-from cc3d.core.PyCoreSpecs import UniformInitializer
+from cc3d.core.PyCoreSpecs import PIFInitializer
+from cc3d.core.PySteppables import *
+from explicit_cycles_annealing import TempAnnealingSteppable
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 from adhvalues import combs
-from annealing import TempAnnealingSteppable
 
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
-num_steps = 10
+os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_3x3_010925'
+
+num_steps = 11000
 
 def main(jaa, jab, jbb):
+    ###############
+    # Basic setup #
+    ###############
+    # Start a list of core specs that define the simulation by specifying a two-dimensional simulation
+    # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
+    # temperature.
     dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
@@ -20,21 +30,38 @@ def main(jaa, jab, jbb):
                   boundary_x="NoFlux",
                   boundary_y="NoFlux",
                   fluctuation_amplitude=10)
-    ]
+                  ]
 
+    ##############
+    # Cell Types #
+    ##############
+    # Define two cell types.
     cell_types = ["a", "b"]
     specs.append(CellTypePlugin(*cell_types))
 
+    #####################
+    # Volume Constraint #
+    #####################
+    # Assign a volume constraint to all cell types.
     volume_specs = VolumePlugin()
     for ct in cell_types:
-        volume_specs.param_new(ct, target_volume=50, lambda_volume=5)
+        volume_specs.param_new(ct, target_volume=50, lambda_volume=1)
     specs.append(volume_specs)
 
+    #####################
+    # Surface Constraint #
+    #####################
+    # Assign a surface constraint to all cell types, so that in combination with volume constraint, we
+    # 'push' the cells to a round form.
     surface_specs = SurfacePlugin()
     for ct in cell_types:
-        surface_specs.param_new(ct, target_surface=20, lambda_surface=5)
+        surface_specs.param_new(ct, target_surface=20, lambda_surface=1)
     specs.append(surface_specs)
 
+    ############
+    # Adhesion #
+    ############
+    # Assign adhesion variables to all cell-type interactions.
     contact_specs = ContactPlugin(neighbor_order=2)
     contact_specs.param_new(type_1="Medium", type_2="a", energy=200)
     contact_specs.param_new(type_1="Medium", type_2="b", energy=200)
@@ -43,18 +70,26 @@ def main(jaa, jab, jbb):
     contact_specs.param_new(type_1="b", type_2="b", energy=jbb)
     specs.append(contact_specs)
 
+    ###########################
+    # Connectivity constraint #
+    ###########################
+    # Connectivity plugin keeps cells cohesive, meaning that pixels of the same cell don't separate.
     connect_specs = ConnectivityGlobalPlugin(fast=True)
     connect_specs.cell_type_append("a")
     connect_specs.cell_type_append("b")
     specs.append(connect_specs)
 
-    unif_init_specs = UniformInitializer()
-    unif_init_specs.region_new(width=5, pt_min=(0, 0, 0), pt_max=(int(dim_x/2), dim_y, 1),
-                               cell_types=["a"])
-    unif_init_specs.region_new(width=5, pt_min=(int(dim_x/2), 0, 0), pt_max=(dim_x, dim_y, 1),
-                               cell_types=["b"])
-    specs.append(unif_init_specs)
+    ####################################
+    # Cell Distribution Initialization #
+    ####################################
+    # Initialize cells over the entire domain.
+    init_specs = PIFInitializer(pif_name='checkerboard.pif')
+    specs.append(init_specs)
 
+    #####################
+    # Simulation Launch #
+    #####################
+    # Initialize a CC3D simulation service instance and register all simulation specification.
     cc3d_sim = CC3DSimService()
     cc3d_sim.register_specs(specs)
     cc3d_sim.register_steppable(steppable=TempAnnealingSteppable, frequency=1)
@@ -66,12 +101,20 @@ def main(jaa, jab, jbb):
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
 
-    # cc3d_sim.store_lattice_snapshot(
-    #     output_dir_name=output_dir,
-    #     output_file_core_name=f'sim_{jaa}_{jab}_{jbb}')
+    ################
+    # Data Storage #
+    ################
+    # Store the final cell-id and cell-type positions.
+    cc3d_sim.store_lattice_snapshot(
+        output_dir_name=output_dir,
+        output_file_core_name=f'sim_{jaa}_{jab}_{jbb}')
     
+    #####################
+    # Finish simulation #
+    #####################
     cc3d_sim.finish()
 
+# Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
     for n in trange(len(combs), desc='Batch progress'):
         main(combs[n][0], combs[n][1], combs[n][2])
