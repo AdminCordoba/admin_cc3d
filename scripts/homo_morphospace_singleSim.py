@@ -130,4 +130,4 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given ahdesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    main(10, 80, 10)
+    main(100, 0, 0)

@@ -1,4 +1,6 @@
-# Adhesion values
+##################################################
+# Adhesion values for single allele per celltype #
+##################################################
 import numpy as np
 
 # 11*11*11

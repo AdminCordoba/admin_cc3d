@@ -4,7 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-df = pd.read_csv('temp_energy.csv')
+df = pd.read_csv('temp_energy_0109.csv')
 df.rename(columns={'Total system energy': 'Total_energy'}, inplace=True)
 print(df)
 

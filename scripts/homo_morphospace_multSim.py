@@ -116,5 +116,5 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for n in trange(len(combs), desc='Batch progress'):
-        main(combs[n][0], combs[n][1], combs[n][2])
+    for n in trange(len(combs[0:3]), desc='Batch progress'):
+        main(combs[0:3][n][0], combs[0:3][n][1], combs[0:3][n][2])
