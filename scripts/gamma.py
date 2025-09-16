@@ -114,5 +114,5 @@ bbs_stats = pd.DataFrame(flattened_stats.iloc[:, 2].tolist(), columns = ['bb_pro
 stats_check_df = pd.concat([aas_stats, abs_stats, bbs_stats], axis = 1)
 stats_check_df.to_csv('stats_check_df', index=False)
 
-print(hetero_adh_df.iloc[0:10,:])
-print(stats_check_df.iloc[0:10,:])
+# print(hetero_adh_df.iloc[0:10,:])
+# print(stats_check_df.iloc[0:10,:])

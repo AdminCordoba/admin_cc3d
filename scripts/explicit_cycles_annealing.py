@@ -74,7 +74,7 @@ class TempAnnealingSteppable(SteppableBasePy):
                     cell.fluctAmpl = pottstemp
                 print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
         
-        print(f'Pottstemp (steppable): {pottstemp}')
+        # print(f'Pottstemp (steppable): {pottstemp}')
         # temp_evol.append(pottstemp)
         # energy_evol.append(self.potts.getEnergy())
 
