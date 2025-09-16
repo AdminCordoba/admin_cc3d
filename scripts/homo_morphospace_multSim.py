@@ -10,7 +10,7 @@ from tqdm.auto import trange
 from adhvalues import combs
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_3x3_010925'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/'
 
 num_steps = 11000
 
