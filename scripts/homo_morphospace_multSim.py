@@ -100,9 +100,6 @@ def main(jaa, jab, jbb):
     # Execute num_steps
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
-    
-    cc3d_sim.visualize()
-    input('Press any key to continue...')
 
     ################
     # Data Storage #
