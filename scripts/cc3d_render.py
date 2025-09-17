@@ -2,11 +2,11 @@ from os import listdir
 from os.path import join, isfile
 from cc3d.CompuCellSetup.CC3DRenderer import CC3DRenderer, standard_lds_file, standard_screenshot_file
 
-sim_dir = '/home/admincordoba/Documents/Adhesividad/scripts/Homogeneous_morphospace.py'
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
-render_dir_abs = '/home/admincordoba/Documents/Adhesividad/Figures'
+sim_dir = '/home/admincordoba/Documents/Adhesividad/scripts/homo_morphospace_multiSim.py'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_3x3_160925'
+render_dir_abs = '/home/admincordoba/Documents/Adhesividad/Figures/muestra_3x3_160925'
 onlyfiles = [f for f in listdir(output_dir) if isfile(join(output_dir, f))]
-print(onlyfiles)
+# print(onlyfiles)
 
 def main():
     lds_file = standard_lds_file(output_dir)  # lattice data summary file
@@ -17,6 +17,7 @@ def main():
         screenshot_spec=screenshot_spec,
         output_dir=render_dir_abs
     )
+    CC3DRenderer()
     cc3d_renderer.initialize()  # Initialize CC3D rendering backend; we can do manipulations before and after this call
     cc3d_renderer.export_all()  # Render and export all available results
 
