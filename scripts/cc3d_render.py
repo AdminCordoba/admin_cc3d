@@ -17,7 +17,6 @@ def main():
         screenshot_spec=screenshot_spec,
         output_dir=render_dir_abs
     )
-    CC3DRenderer()
     cc3d_renderer.initialize()  # Initialize CC3D rendering backend; we can do manipulations before and after this call
     cc3d_renderer.export_all()  # Render and export all available results
 

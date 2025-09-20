@@ -34,22 +34,22 @@ class TempAnnealingSteppable(SteppableBasePy):
                 pottstemp = 70
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
             case _ if mcs >= 1500 and mcs < 3500 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.20
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
             case _ if mcs >= 3500 and mcs < 5000 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.10
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
             case _ if mcs >= 5000 and mcs < 5500 and mcs % 10 == 0:
                 pottstemp = 10
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
         # 2nd cycle: after 500 steps of stabilizing at a temperature of 10, a second cycle is repeated
         # where the temperature is increased again to 500, and after a 1000 steps slowly decreased, until
         # set again to 10.
@@ -57,22 +57,22 @@ class TempAnnealingSteppable(SteppableBasePy):
                 pottstemp = 70
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
             case _ if mcs >= 6500 and mcs < 8500 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.20
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
             case _ if mcs >= 8500 and mcs < 10000 and mcs % 10 == 0:
                 pottstemp = float(pottstemp) - 0.10
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
             case _ if mcs >= 10000 and mcs % 10 == 0:
                 pottstemp = 10
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
-                print(f'Step:{mcs}, changed temp to {cell.fluctAmpl}')
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
         
         # print(f'Pottstemp (steppable): {pottstemp}')
         # temp_evol.append(pottstemp)
