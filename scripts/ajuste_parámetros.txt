@@ -1,0 +1,64 @@
+Observaciones para ajustar paŕametros y núm de ciclos y pasos
+
+2 ciclos de annealing
+combinación    64 células, lambda_vol 1         128 células, lambda_vol 1           64 células, lambda_vol 2
+[[  1   1   1] sí llega a min global            sí llega a min global, 128          sí llega, 64
+ [  1   1  50] sí llega                         sí llega, 128                       sí llega, 64
+ [  1   1 100] sí llega                         sí llega, 128                       sí llega, 64
+ [  1  50   1] llega a min local                llega a min local, 126              llega a min local, 64
+ [  1  50  50] células verdes b desaparecen     sí llega, 94                        sí llega, 64
+ [  1  50 100] células verdes desaparecen       células verdes desaparecen, 64      sí llega, 64
+ [  1 100   1] llega a min local                llega a min local, 107              llega a min local, 64
+ [  1 100  50] células verdes desaparecen       células verdes desaparecen, 64      llega a min local, 63
+ [  1 100 100] células verdes desaparecen       células verdes desaparecen, 64      sí llega, 64
+ [ 50   1   1] sí llega a min global            sí llega, 128                       sí llega, 64
+ [ 50   1  50] sí llega a min global            sí llega, 128                       sí llega, 64
+ [ 50   1 100] sí llega a min global            sí llega, 128                       sí llega, 64
+ [ 50  50   1] células azules a desaparecen     sí llega, 96                        sí llega, 64
+ [ 50  50  50] todas las células desaparecen    sí llega, 106                       sí llega, 64
+ [ 50  50 100] todas las células desaparecen    sí llega, 87                        sí llega, 64
+ [ 50 100   1] células azules desaparecen       células azules desaparecen, 64      llega a min local, 64
+ [ 50 100  50] todas las células desaparecen    todas las células desaparecen       llega a min local, 64
+ [ 50 100 100] todas las células desaparecen    todas las células desaparecen       llega a min local, 64
+ [100   1   1] sí llega a min global                                                sí llega, 64
+ [100   1  50] sí llega a min global                                                sí llega, 64
+ [100   1 100] sí llega a min global                                                sí llega, 64
+ [100  50   1] células azules desaparecen                                           sí llega, 64
+ [100  50  50] todas las células desaparecen                                        sí llega, 64
+ [100  50 100] todas las células desaparecen                                        sí llega, 64
+ [100 100   1] células azules desparecen                                            sí llega, 52
+ [100 100  50] todas las células desaparecen                                        llega a min local, 64
+ [100 100 100]] todas las células desaparecen                                       sí llega, 64
+                min global: 9                                                       min global: 20
+                min local: 2                                                        min local: 7
+                desaparecen: 16
+
+3 ciclos de annealing                       4 ciclos de annealing
+combinación     64 células, lambda_vol 2
+[[  1   1   1]  
+ [  1   1  50]
+ [  1   1 100]
+ [  1  50   1] llega a min local, 64        llega a min local, 64
+ [  1  50  50]
+ [  1  50 100]
+ [  1 100   1] llega a min local, 64        llega a min local, 64
+ [  1 100  50] llega a min local, 62        llega a min local, 64
+ [  1 100 100]
+ [ 50   1   1]
+ [ 50   1  50]
+ [ 50   1 100]
+ [ 50  50   1]
+ [ 50  50  50]
+ [ 50  50 100]
+ [ 50 100   1] llega a min local, 61        llega a min local, 64
+ [ 50 100  50] llega a min local, 64        llega a min local, 64
+ [ 50 100 100] sí llega, 64
+ [100   1   1]
+ [100   1  50]
+ [100   1 100]
+ [100  50   1]
+ [100  50  50]
+ [100  50 100]
+ [100 100   1]
+ [100 100  50] sí llega, 64
+ [100 100 100]]

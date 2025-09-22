@@ -17,7 +17,7 @@ class TempAnnealingSteppable(SteppableBasePy):
 
     def start(self):
         # Print number of cells and check that steppable is called at start of simulation
-        print(f'Number of cells: {self.cell_list.inventory.getCellInventorySize()}')
+        print(f'Number of starting cells: {self.cell_list.inventory.getCellInventorySize()}')
         print("TempAnnealingSteppable")
 
     def step(self, mcs):
@@ -68,12 +68,55 @@ class TempAnnealingSteppable(SteppableBasePy):
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-            case _ if mcs >= 10000 and mcs % 10 == 0:
+            case _ if mcs >= 10000 and mcs < 10500 and mcs % 10 == 0:
                 pottstemp = 10
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
                 print(f'Step:{mcs}, changed temp to {pottstemp}')
-        
+        # 3rd cycle:
+        match mcs:
+            case 10500:
+                pottstemp = 70
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+            case _ if mcs >= 11500 and mcs < 13500 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 0.20
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+            case _ if mcs >= 13500 and mcs < 15000 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 0.10
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+            case _ if mcs >= 15000 and mcs < 15500 and mcs % 10 == 0:
+                pottstemp = 10
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+        # 4th cycle:
+            case 15500:
+                pottstemp = 70
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+            case _ if mcs >= 16500 and mcs < 18500 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 0.20
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+            case _ if mcs >= 18500 and mcs < 20000 and mcs % 10 == 0:
+                pottstemp = float(pottstemp) - 0.10
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+            case _ if mcs >= 20000 and mcs < 20500 and mcs % 10 == 0:
+                pottstemp = 10
+                for cell in self.cellList:
+                    cell.fluctAmpl = pottstemp
+                print(f'Step:{mcs}, changed temp to {pottstemp}')
+
         # print(f'Pottstemp (steppable): {pottstemp}')
         # temp_evol.append(pottstemp)
         # energy_evol.append(self.potts.getEnergy())
@@ -82,7 +125,7 @@ class TempAnnealingSteppable(SteppableBasePy):
         # data = {'Pottstemp': temp_evol, 'Total system energy': energy_evol}
         # df = pd.DataFrame(data)
         # df.to_csv('temp_energy.csv', index=False)
-        return
+        print(f'Number of finishing cells: {self.cell_list.inventory.getCellInventorySize()}')
 
     def on_stop(self):
         return

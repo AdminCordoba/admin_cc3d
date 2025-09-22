@@ -16,4 +16,4 @@ for jaa in vals:
 
 # print(len(combs)) #1331
 combs = np.array(combs)
-# print(combs)
+print(combs)

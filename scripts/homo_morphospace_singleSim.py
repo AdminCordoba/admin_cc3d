@@ -11,7 +11,7 @@ from tqdm.auto import trange
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
 #output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
 
-num_steps = 11000
+num_steps = 20500
 
 def main(jaa, jab, jbb):
     ###############
@@ -44,7 +44,7 @@ def main(jaa, jab, jbb):
     # Assign a volume constraint to all cell types.
     volume_specs = VolumePlugin()
     for ct in cell_types:
-        volume_specs.param_new(ct, target_volume=50, lambda_volume=1)
+        volume_specs.param_new(ct, target_volume=50, lambda_volume=2)
     specs.append(volume_specs)
 
     #####################
@@ -54,7 +54,7 @@ def main(jaa, jab, jbb):
     # 'push' the cells to a round form.
     surface_specs = SurfacePlugin()
     for ct in cell_types:
-        surface_specs.param_new(ct, target_surface=20, lambda_surface=1)
+        surface_specs.param_new(ct, target_surface=28, lambda_surface=2)
     specs.append(surface_specs)
 
     ############
@@ -98,18 +98,9 @@ def main(jaa, jab, jbb):
     cc3d_sim.init()
     cc3d_sim.start()
 
-    #################
-    # Visualization #
-    #################
-    # Show a single frame to visualize simulation data as it is generated.
-    cc3d_sim.visualize()
-
     #############
     # Execution #
     #############
-    # Wait for the user to trigger execution
-    input('Press any key to continue...')
-
     # Execute num_steps and check current temperature
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
@@ -122,7 +113,17 @@ def main(jaa, jab, jbb):
     # cc3d_sim.store_lattice_snapshot(
     #     output_dir_name=output_dir,
     #     output_file_core_name=f'sim_{jaa}_{jab}_{jbb}')
-    
+
+    #################
+    # Visualization #
+    #################
+    # Show a single frame to visualize simulation data as it is generated. In this case only last step will
+    # be visualized.
+    cc3d_sim.visualize()
+
+    # Wait for the user to stop simulation.
+    input('Press any key to continue...')
+
     #####################
     # Finish simulation #
     #####################
@@ -130,4 +131,4 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given ahdesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    main(100, 0, 0)
+    main(50, 100, 50)
