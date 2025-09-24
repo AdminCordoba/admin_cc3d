@@ -11,7 +11,7 @@ from tqdm.auto import trange
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
 #output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
 
-num_steps = 20500
+num_steps = 30500
 
 def main(jaa, jab, jbb):
     ###############
@@ -104,15 +104,6 @@ def main(jaa, jab, jbb):
     # Execute num_steps and check current temperature
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
-        # print('Pottstemp (main script):' + str(specs[1].__dict__['spec_dict']['fluctuation_amplitude']))
-
-    ################
-    # Data Storage #
-    ################
-    # Store the final cell-id and cell-type positions. Currently not in use, until annealing is figured out.
-    # cc3d_sim.store_lattice_snapshot(
-    #     output_dir_name=output_dir,
-    #     output_file_core_name=f'sim_{jaa}_{jab}_{jbb}')
 
     #################
     # Visualization #
@@ -129,6 +120,6 @@ def main(jaa, jab, jbb):
     #####################
     cc3d_sim.finish()
 
-# Execute simulation with given ahdesion values (jaa, jab, jbb)
+# Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    main(50, 100, 50)
+    main(5, 10, 5)

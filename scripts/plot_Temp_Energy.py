@@ -4,13 +4,13 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-df = pd.read_csv('temp_energy_0109.csv')
-df.rename(columns={'Total system energy': 'Total_energy'}, inplace=True)
+df = pd.read_csv('temp_energy.csv')
+# df.rename(columns={'Total system energy': 'Total_energy'}, inplace=True)
 print(df)
 
 df['Pottstemp'].plot()
 plt.yticks(list(range(5, 70, 5)))
-plt.xticks(list(range(0, 11000, 500)))
+plt.xticks(list(range(0, 30500, 1000)))
 plt.grid(True)
 plt.show()
 
