@@ -4,7 +4,7 @@
 import numpy as np
 
 # 11*11*11
-vals = np.linspace(1, 100, 2)
+vals = np.linspace(1, 100, 11)
 vals = [int(n) for n in vals]
 # print(vals)
 

@@ -11,7 +11,7 @@ from adhvalues import combs
 import pandas as pd
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/num_cells_test'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/homo_11x11_240925'
 sims_order = []
 
 num_steps = 30500
