@@ -101,7 +101,7 @@ def main(jaa, jab, jbb):
     #############
     # Execution #
     #############
-    # Execute num_steps and check current temperature
+    # Execute num_steps
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
 

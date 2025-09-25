@@ -4,15 +4,17 @@ from cc3d.core.PyCoreSpecs import CellTypePlugin, VolumePlugin, SurfacePlugin
 from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
 from cc3d.core.PyCoreSpecs import PIFInitializer
 from cc3d.core.PySteppables import *
-from explicit_cycles_annealing import TempAnnealingSteppable
+from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 from adhvalues import combs
+import pandas as pd
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/muestra_3x3_160925'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/num_cells_test'
+sims_order = []
 
-num_steps = 11000
+num_steps = 30500
 
 def main(jaa, jab, jbb):
     ###############
@@ -45,7 +47,7 @@ def main(jaa, jab, jbb):
     # Assign a volume constraint to all cell types.
     volume_specs = VolumePlugin()
     for ct in cell_types:
-        volume_specs.param_new(ct, target_volume=50, lambda_volume=1)
+        volume_specs.param_new(ct, target_volume=50, lambda_volume=2)
     specs.append(volume_specs)
 
     #####################
@@ -55,7 +57,7 @@ def main(jaa, jab, jbb):
     # 'push' the cells to a round form.
     surface_specs = SurfacePlugin()
     for ct in cell_types:
-        surface_specs.param_new(ct, target_surface=20, lambda_surface=1)
+        surface_specs.param_new(ct, target_surface=28, lambda_surface=2)
     specs.append(surface_specs)
 
     ############
@@ -97,7 +99,10 @@ def main(jaa, jab, jbb):
     cc3d_sim.init()
     cc3d_sim.start()
 
-    # Execute num_steps
+    #############
+    # Execution #
+    #############
+    # Execute num_steps.
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
 
@@ -118,3 +123,8 @@ def main(jaa, jab, jbb):
 if __name__ == '__main__':
     for n in trange(len(combs), desc='Batch progress'):
         main(combs[n][0], combs[n][1], combs[n][2])
+        sims_order.append(combs[n])
+
+finish_cells = {'Sim': sims_order, 'Num_finishing_cells': num_cells}
+finish_cells_df = pd.DataFrame(finish_cells)
+finish_cells_df.to_csv('finish_cells.csv', index=False)

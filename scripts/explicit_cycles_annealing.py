@@ -1,12 +1,13 @@
 from cc3d.core.PySteppables import *
 from cc3d.core.PyCoreSpecs import *
-import os
-import pandas as pd
+# import os
+# import pandas as pd
 
-os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
+# os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
 pottstemp = 10
-temp_evol = []
+# temp_evol = []
 # energy_evol = []
+num_cells = []
 
 ###################################
 # Temperature Annealing Steppable #
@@ -16,12 +17,11 @@ class TempAnnealingSteppable(SteppableBasePy):
         SteppableBasePy.__init__(self, frequency)
 
     def start(self):
-        # Print number of cells and check that steppable is called at start of simulation
-        print(f'Number of starting cells: {self.cell_list.inventory.getCellInventorySize()}')
+        # Check that steppable is called at start of simulation.
         print("TempAnnealingSteppable")
 
     def step(self, mcs):
-        # Every step mcs is matched against several cases in which temperature is changed
+        # Every step mcs is matched against several cases in which temperature is changed.
         global pottstemp
         match mcs:
             case 500 | 5500 | 10500 | 15500 | 20500 | 25500:
@@ -41,14 +41,14 @@ class TempAnnealingSteppable(SteppableBasePy):
                 for cell in self.cellList:
                     cell.fluctAmpl = pottstemp
 
-        temp_evol.append(pottstemp)
+        # temp_evol.append(pottstemp)
         # energy_evol.append(self.potts.getEnergy())
 
     def finish(self):
-        data = {'Pottstemp': temp_evol} #, 'Total system energy': energy_evol}
-        df = pd.DataFrame(data)
-        df.to_csv('temp_energy.csv', index=False)
-        print(f'Number of finishing cells: {self.cell_list.inventory.getCellInventorySize()}')
+        # data = {'Pottstemp': temp_evol, 'Total system energy': energy_evol}
+        # df = pd.DataFrame(data)
+        # df.to_csv('temp_energy.csv', index=False)
+        num_cells.append(int(self.cell_list.inventory.getCellInventorySize()))
 
     def on_stop(self):
         return
