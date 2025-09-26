@@ -4,15 +4,17 @@ from cc3d.core.PyCoreSpecs import CellTypePlugin, VolumePlugin, SurfacePlugin
 from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
 from cc3d.core.PyCoreSpecs import PIFInitializer
 from cc3d.core.PySteppables import *
-from explicit_cycles_annealing import TempAnnealingSteppable
+from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 from gamma import hetero_adh_df
+import pandas as pd
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/hetero_11x11_250925'
+sims_order = []
 
-num_steps = 11000
+num_steps = 30500
 
 def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     ###############
@@ -45,7 +47,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Assign a volume constraint to all cells.
     volume_specs = VolumePlugin()
     for ct in cell_types:
-        volume_specs.param_new(ct, target_volume=50, lambda_volume=1)
+        volume_specs.param_new(ct, target_volume=50, lambda_volume=2)
     specs.append(volume_specs)
 
     #####################
@@ -55,7 +57,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # 'push' them to a round form.
     surface_specs = SurfacePlugin()
     for ct in cell_types:
-        surface_specs.param_new(ct, target_surface=20, lambda_surface=1)
+        surface_specs.param_new(ct, target_surface=28, lambda_surface=2)
     specs.append(surface_specs)
 
     ############
@@ -100,7 +102,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     #####################
     # Simulation Launch #
     #####################
-    # Initialize a CC3D simulation service instance and register all simulation specifications.
+    # Initialize a CC3D simulation service instance and register all simulation specification.
     cc3d_sim = CC3DSimService()
     cc3d_sim.register_specs(specs)
     cc3d_sim.register_steppable(steppable=TempAnnealingSteppable, frequency=1)
@@ -108,7 +110,10 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     cc3d_sim.init()
     cc3d_sim.start()
 
-    # Execute num_steps
+    #############
+    # Execution #
+    #############
+    # Execute num_steps.
     for _ in trange(num_steps, desc=f'Simulation {a1a1}, {a1a2}, {a2a2}, {a1b1}, {a1b2}, {a2b1}, {a2b2}, {b1b1}, {b1b2}, {b2b2}'):
         cc3d_sim.step()
 
@@ -131,3 +136,8 @@ if __name__ == '__main__':
         main(hetero_adh_df[n][0], hetero_adh_df[n][1], hetero_adh_df[n][2],
              hetero_adh_df[n][3], hetero_adh_df[n][4], hetero_adh_df[n][5],
              hetero_adh_df[n][6], hetero_adh_df[n][7], hetero_adh_df[n][8], hetero_adh_df[n][9])
+        sims_order.append(hetero_adh_df[n])
+
+finish_cells = {'Sim': sims_order, 'Num_finishing_cells': num_cells}
+finish_cells_df = pd.DataFrame(finish_cells)
+finish_cells_df.to_csv('hetero_finish_cells_250925.csv', index=False)
