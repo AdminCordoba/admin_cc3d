@@ -11,8 +11,7 @@ from gamma import hetero_adh_df
 import pandas as pd
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/hetero_11x11_250925'
-sims_order = []
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/hetero_11x11_260925'
 
 num_steps = 30500
 
@@ -133,11 +132,11 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
     for n in trange(len(hetero_adh_df), desc='Batch progress'):
-        main(hetero_adh_df[n][0], hetero_adh_df[n][1], hetero_adh_df[n][2],
-             hetero_adh_df[n][3], hetero_adh_df[n][4], hetero_adh_df[n][5],
-             hetero_adh_df[n][6], hetero_adh_df[n][7], hetero_adh_df[n][8], hetero_adh_df[n][9])
-        sims_order.append(hetero_adh_df[n])
+        main(hetero_adh_df.iloc[n, 0], hetero_adh_df.iloc[n, 1], hetero_adh_df.iloc[n, 2],
+             hetero_adh_df.iloc[n, 3], hetero_adh_df.iloc[n, 4], hetero_adh_df.iloc[n, 5],
+             hetero_adh_df.iloc[n, 6], hetero_adh_df.iloc[n, 7], hetero_adh_df.iloc[n, 8], 
+             hetero_adh_df.iloc[n, 9])
 
-finish_cells = {'Sim': sims_order, 'Num_finishing_cells': num_cells}
+finish_cells = {'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('hetero_finish_cells_250925.csv', index=False)
+finish_cells_df.to_csv('hetero_finish_cells_260925.csv', index=False)
