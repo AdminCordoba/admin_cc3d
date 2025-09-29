@@ -11,7 +11,7 @@ from gamma import hetero_adh_df
 import pandas as pd
 
 os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/hetero_11x11_260925'
+output_dir = '/home/admincordoba/Documents/Adhesividad/Output/hetero_11x11_280925'
 
 num_steps = 30500
 
@@ -139,4 +139,4 @@ if __name__ == '__main__':
 
 finish_cells = {'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('hetero_finish_cells_260925.csv', index=False)
+finish_cells_df.to_csv('hetero_finish_cells_280925.csv', index=False)
