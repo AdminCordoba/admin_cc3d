@@ -3,7 +3,7 @@ from cc3d.core.PyCoreSpecs import *
 # import os
 # import pandas as pd
 
-# os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
+# os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
 pottstemp = 10
 # temp_evol = []
 # energy_evol = []

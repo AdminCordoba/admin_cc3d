@@ -8,8 +8,8 @@ from explicit_cycles_annealing import TempAnnealingSteppable
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 
-os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-#output_dir = '/home/admincordoba/Documents/Adhesividad/Output'
+os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
+#output_dir = '/home/adminc/Documents/admin_cc3d/Output'
 
 num_steps = 30500
 

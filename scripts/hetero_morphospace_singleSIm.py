@@ -1,0 +1,146 @@
+import os
+from cc3d.core.PyCoreSpecs import Metadata, PottsCore
+from cc3d.core.PyCoreSpecs import CellTypePlugin, VolumePlugin, SurfacePlugin
+from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
+from cc3d.core.PyCoreSpecs import PIFInitializer
+from cc3d.core.PySteppables import *
+from explicit_cycles_annealing import TempAnnealingSteppable
+from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
+from tqdm.auto import trange
+from gamma_singleSim_50 import hetero_adh_df
+
+os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
+# output_dir = '/home/adminc/Documents/admin_cc3d/Output'
+
+num_steps = 30500
+
+def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
+    ###############
+    # Basic setup #
+    ###############
+    # Start a list of core specs that define the simulation by specifying a two-dimensional simulation
+    # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
+    # temperature.
+    dim_x = dim_y = 100
+    specs = [
+        Metadata(num_processors=8),
+        PottsCore(dim_x=dim_x,
+                  dim_y=dim_y,
+                  neighbor_order=1,
+                  boundary_x="NoFlux",
+                  boundary_y="NoFlux",
+                  fluctuation_amplitude=10)
+                  ]
+
+    ##############
+    # Cell Types #
+    ##############
+    # Define two cell types and corresponding alleles.
+    cell_types = ["a1", "a2", "b1", "b2"]
+    specs.append(CellTypePlugin(*cell_types))
+
+    #####################
+    # Volume Constraint #
+    #####################
+    # Assign a volume constraint to all cells.
+    volume_specs = VolumePlugin()
+    for ct in cell_types:
+        volume_specs.param_new(ct, target_volume=50, lambda_volume=2)
+    specs.append(volume_specs)
+
+    #####################
+    # Surface Constraint #
+    #####################
+    # Assign a surface constraint to all cells, so that in combination with volume constraint, we
+    # 'push' them to a round form.
+    surface_specs = SurfacePlugin()
+    for ct in cell_types:
+        surface_specs.param_new(ct, target_surface=28, lambda_surface=2)
+    specs.append(surface_specs)
+
+    ############
+    # Adhesion #
+    ############
+    # Assign adhesion variables to all allele interactions.
+    contact_specs = ContactPlugin(neighbor_order=2)
+    contact_specs.param_new(type_1="Medium", type_2="a1", energy=200)
+    contact_specs.param_new(type_1="Medium", type_2="a2", energy=200)
+    contact_specs.param_new(type_1="Medium", type_2="b1", energy=200)
+    contact_specs.param_new(type_1="Medium", type_2="b2", energy=200)
+    contact_specs.param_new(type_1="a1", type_2="a1", energy=a1a1)
+    contact_specs.param_new(type_1="a1", type_2="a2", energy=a1a2)
+    contact_specs.param_new(type_1="a2", type_2="a2", energy=a2a2)
+    contact_specs.param_new(type_1="a1", type_2="b1", energy=a1b1)
+    contact_specs.param_new(type_1="a1", type_2="b2", energy=a1b2)
+    contact_specs.param_new(type_1="a2", type_2="b1", energy=a2b1)
+    contact_specs.param_new(type_1="a2", type_2="b2", energy=a2b2)
+    contact_specs.param_new(type_1="b1", type_2="b1", energy=b1b1)
+    contact_specs.param_new(type_1="b1", type_2="b2", energy=b1b2)
+    contact_specs.param_new(type_1="b2", type_2="b2", energy=b2b2)
+    specs.append(contact_specs)
+
+    ###########################
+    # Connectivity constraint #
+    ###########################
+    # Connectivity plugin keeps cells cohesive, meaning that pixels of the same cell don't separate.
+    connect_specs = ConnectivityGlobalPlugin(fast=True)
+    connect_specs.cell_type_append("a1")
+    connect_specs.cell_type_append("a2")
+    connect_specs.cell_type_append("b1")
+    connect_specs.cell_type_append("b2")
+    specs.append(connect_specs)
+
+    ####################################
+    # Cell Distribution Initialization #
+    ####################################
+    # Initialize cells over the entire domain.
+    init_specs = PIFInitializer(pif_name='checkerboard_2alleles.pif')
+    specs.append(init_specs)
+
+    #####################
+    # Simulation Launch #
+    #####################
+    # Initialize a CC3D simulation service instance and register all simulation specification.
+    cc3d_sim = CC3DSimService()
+    cc3d_sim.register_specs(specs)
+    cc3d_sim.register_steppable(steppable=TempAnnealingSteppable, frequency=1)
+    cc3d_sim.run()
+    cc3d_sim.init()
+    cc3d_sim.start()
+
+    #############
+    # Execution #
+    #############
+    # Execute num_steps.
+    for _ in trange(num_steps, desc=f'Simulation {a1a1}, {a1a2}, {a2a2}, {a1b1}, {a1b2}, {a2b1}, {a2b2}, {b1b1}, {b1b2}, {b2b2}'):
+        cc3d_sim.step()
+
+    #################
+    # Visualization #
+    #################
+    # Show a single frame to visualize simulation data as it is generated. In this case only last step will
+    # be visualized.
+    cc3d_sim.visualize()
+
+    # Wait for the user to stop simulation.
+    input('Press any key to continue...')
+
+    ################
+    # Data Storage #
+    ################
+    # Store the final cells positions.
+    # cc3d_sim.store_lattice_snapshot(
+    #     output_dir_name=output_dir,
+    #     output_file_core_name=f'sim_{a1a1}_{a1a2}_{a2a2}_{a1b1}_{a1b2}_{a2b1}_{a2b2}_{b1b1}_{b1b2}_{b2b2}')
+    
+    #####################
+    # Finish simulation #
+    #####################
+    cc3d_sim.finish()
+
+# Execute simulation with given adhesion values (jaa, jab, jbb)
+if __name__ == '__main__':
+    main(hetero_adh_df.iloc[0, 0], hetero_adh_df.iloc[0, 1], hetero_adh_df.iloc[0, 2],
+         hetero_adh_df.iloc[0, 3], hetero_adh_df.iloc[0, 4], hetero_adh_df.iloc[0, 5],
+         hetero_adh_df.iloc[0, 6], hetero_adh_df.iloc[0, 7], hetero_adh_df.iloc[0, 8], 
+         hetero_adh_df.iloc[0, 9])
