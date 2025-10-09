@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # Ruta del directorio que contiene los archivos CSV
-ruta_directorio = "/home/jupyter-user5/multicellularity_patterns_classification-/Corte2/carpeta_csv"
+ruta_directorio = "/home/adminc/Documents/admin_cc3d/Figures/homo_11x11_240925"
 
 # Carpeta donde se guardarán las imágenes
 ruta_salida_imagenes = os.path.join(ruta_directorio, "imagenes_centroides")
@@ -65,14 +65,14 @@ for archivo_csv in archivos_csv:
     print(f"✅ Imagen guardada en: {ruta_imagen}")
     
     # Guardar centroides en un DataFrame
-    df_centroides = pd.DataFrame({
-        "centroides_x": centroides_x,
-        "centroides_y": centroides_y,
-        "Tipo": tipos_centroides
-    })
-    dataframes.append(df_centroides)
+    # df_centroides = pd.DataFrame({
+    #     "centroides_x": centroides_x,
+    #     "centroides_y": centroides_y,
+    #     "Tipo": tipos_centroides
+    # })
+    # dataframes.append(df_centroides)
 
 # Mostrar los DataFrames resultantes
-for i, df in enumerate(dataframes):
-    print(f"\nDataFrame {i+1}:")
-    print(df)
+# for i, df in enumerate(dataframes):
+#     print(f"\nDataFrame {i+1}:")
+#     print(df)
