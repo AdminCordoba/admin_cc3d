@@ -5,8 +5,8 @@ import matplotlib.patches as mpatches
 from matplotlib.collections import LineCollection
 import numpy as np
 
-os.chdir('/home/adminc/Documents/admin_cc3d/Output/homo_11x11_240925')
-input_dir = '/home/adminc/Documents/admin_cc3d/Output/homo_11x11_240925'
+os.chdir('/home/adminc/Documents/admin_cc3d/Output/homo_11x11_240925/homo_11x11_240925_7')
+input_dir = '/home/adminc/Documents/admin_cc3d/Output/homo_11x11_240925/homo_11x11_240925_7'
 output_dir = '/home/adminc/Documents/admin_cc3d/Figures/homo_11x11_240925'
 
 # Matplotlib function for 2D visualization with cell borders
