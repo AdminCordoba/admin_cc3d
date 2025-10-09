@@ -5,9 +5,9 @@ import matplotlib.patches as mpatches
 from matplotlib.collections import LineCollection
 import numpy as np
 
-os.chdir('/home/adminc/Documents/admin_cc3d/Output/homo_11x11_240925/homo_11x11_240925_7')
-input_dir = '/home/adminc/Documents/admin_cc3d/Output/homo_11x11_240925/homo_11x11_240925_7'
-output_dir = '/home/adminc/Documents/admin_cc3d/Figures/homo_11x11_240925'
+os.chdir('/home/adminc/Documents/admin_cc3d/Output/hetero_11x11_041025/hetero_11x11_041025_7')
+input_dir = '/home/adminc/Documents/admin_cc3d/Output/hetero_11x11_041025/hetero_11x11_041025_7'
+output_dir = '/home/adminc/Documents/admin_cc3d/Figures/hetero_11x11_041025'
 
 # Matplotlib function for 2D visualization with cell borders
 def visualize_with_matplotlib(filename):
@@ -24,7 +24,9 @@ def visualize_with_matplotlib(filename):
     cmap_colors = {
         0: "#ffffff", # white for medium
         1: "#dc267f", # pink
-        2: "#ffb000", # yellow
+        2: "#ef7ea8", # pale pink
+        3: "#ffb000", # yellow
+        4: "#ffe284", # pale yellow
     }
     
     # Create RGB image based on cell types
@@ -86,8 +88,10 @@ def visualize_with_matplotlib(filename):
     unique_types = np.unique(cell_types[cell_types > 0])  # Exclude type 0 if background
     
     type_labels = {
-        1: 'A',
-        2: 'B',
+        1: 'A1',
+        2: 'A2',
+        3: 'B1',
+        4: 'B2'
     }
 
     legend_elements = [
@@ -105,7 +109,7 @@ def visualize_with_matplotlib(filename):
             bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
     
     plt.tight_layout()
-    
+
     return fig, ax
 
 # Iteratively call the matplotlib function and save each figure
