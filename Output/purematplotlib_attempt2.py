@@ -116,4 +116,5 @@ for file in files:
     figname = file.replace('.vtk', '.png')
     figdir = os.path.join(output_dir, figname)
     fig.savefig(figdir, dpi=300, bbox_inches='tight')
+    plt.close()
     print(f" Imagen guardada en: {figdir}")
