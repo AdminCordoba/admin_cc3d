@@ -5,6 +5,11 @@ import matplotlib.patches as mpatches
 from matplotlib.collections import LineCollection
 import numpy as np
 
+##################################
+# Visualización de morfoespacios #
+##################################
+
+
 os.chdir('/home/adminc/Documents/admin_cc3d/Output/hetero_11x11_041025/hetero_11x11_041025_7')
 input_dir = '/home/adminc/Documents/admin_cc3d/Output/hetero_11x11_041025/hetero_11x11_041025_7'
 output_dir = '/home/adminc/Documents/admin_cc3d/Figures/hetero_11x11_041025'
