@@ -1,0 +1,49 @@
+homo_11x11_240925
+
+Pattern 1: Random/no pattern
+
+Pattern 2: Checkerboard and checkerboard-like (e.g. + engulfment)
+
+Pattern 3: Islands/Stripes
+
+Pattern 4: Complete/almost complete separation
+
+Pattern 5: Engulfment complete/incomplete (+ stripe-like)
+
+Pattern 6: Engulfment with outer cells also at center (one/many and connected/unconnected to border)
+
+Pattern 7: Pizza or pizza-like (+ engulfment)
+
+Pattern 8: Fingers or Turing-like
+
+
+hetero_11x11_021025
+
+Pattern 1: Random/no pattern
+
+Pattern 2: Single shade or color (homotypic or homoallele) islands/stripes (+ specific homotypic or heterotypic borders)
+
+Pattern 3: Heterotypic or heteroallele islands/stripes
+
+Pattern 4: Single-shade heterotypic engulfment (+ heterotypic islands)
+
+Pattern 5: Double-shade heterotypic engulfment (+ outer layers also at center)
+
+Pattern 6: Double-shade inner layers
+
+Pattern 7: Checkerboard and checkerboard-like
+
+Pattern 8: Single-color (single or double layered) checkerboard engulfment with outer-cells also at center
+
+Pattern 9: Pizza-like
+
+
+
+
+
+
+
+
+
+
+

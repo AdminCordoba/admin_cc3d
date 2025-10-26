@@ -7,7 +7,7 @@ from cc3d.core.PySteppables import *
 from explicit_cycles_annealing import TempAnnealingSteppable
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
-from gamma_singleSim_50 import hetero_adh_df
+# from gamma_singleSim_50 import hetero_adh_df
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
 # output_dir = '/home/adminc/Documents/admin_cc3d/Output'
@@ -94,7 +94,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Cell Distribution Initialization #
     ####################################
     # Initialize cells over the entire domain.
-    init_specs = PIFInitializer(pif_name='checkerboard_2alleles.pif')
+    init_specs = PIFInitializer(pif_name='checkerboard_2alleles_evoltest.pif')
     specs.append(init_specs)
 
     #####################
@@ -140,7 +140,6 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    main(hetero_adh_df.iloc[0, 0], hetero_adh_df.iloc[0, 1], hetero_adh_df.iloc[0, 2],
-         hetero_adh_df.iloc[0, 3], hetero_adh_df.iloc[0, 4], hetero_adh_df.iloc[0, 5],
-         hetero_adh_df.iloc[0, 6], hetero_adh_df.iloc[0, 7], hetero_adh_df.iloc[0, 8], 
-         hetero_adh_df.iloc[0, 9])
+    main(0.0 ,0.0 ,0.0 ,15.2 ,89.04 ,67.73 ,68.08 ,70.39 ,66.37 ,53.18)
+
+"hetero_adh_df.iloc[0, 0], hetero_adh_df.iloc[0, 1], hetero_adh_df.iloc[0, 2], hetero_adh_df.iloc[0, 3], hetero_adh_df.iloc[0, 4], hetero_adh_df.iloc[0, 5], hetero_adh_df.iloc[0, 6], hetero_adh_df.iloc[0, 7], hetero_adh_df.iloc[0, 8], hetero_adh_df.iloc[0, 9]"
