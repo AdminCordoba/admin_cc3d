@@ -21,6 +21,8 @@
 
 "Preguntas para Eugenio:"
 "- seleccion de patrones a correr para f1"
-"- qué valores deben tener las células nuevas en cada generación, hay justificación biológica tanto para que tengan calores diferentes,"
+"- qué valores deben tener las células nuevas en cada generación?, hay justificación biológica tanto para que tengan calores diferentes,"
 "como para que los conserven"
 "- weights vs distribution"
+"- cuántos hijos por patrón?"
+"- individualidad"

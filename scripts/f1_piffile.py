@@ -5,8 +5,8 @@ import random
 # Setting new generation F1 pif file
 cell_type_a = ["a1", "a2"]
 cell_type_b = ["b1", "b2"]
-weights_a = [2, 1]
-weights_b = [1, 2]
+weights_a = [1, 1]
+weights_b = [1, 1]
 
 a_cells_f1 = random.choices(cell_type_a, weights = weights_a, k = 32)
 b_cells_f1 = random.choices(cell_type_b, weights = weights_b, k = 32)
