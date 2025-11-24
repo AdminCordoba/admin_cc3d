@@ -10,9 +10,9 @@ import numpy as np
 ##################################
 
 
-os.chdir('/home/adminc/Documents/admin_cc3d/Output/hetero_11x11_041025/hetero_11x11_041025_7')
-input_dir = '/home/adminc/Documents/admin_cc3d/Output/hetero_11x11_041025/hetero_11x11_041025_7'
-output_dir = '/home/adminc/Documents/admin_cc3d/Figures/hetero_11x11_041025'
+os.chdir('/home/adminc/Documents/admin_cc3d/Output/f1_hetero_02')
+input_dir = '/home/adminc/Documents/admin_cc3d/Output/f1_hetero_02'
+output_dir = '/home/adminc/Documents/admin_cc3d/Figures/f1_hetero02'
 
 # Matplotlib function for 2D visualization with cell borders
 def visualize_with_matplotlib(filename):

@@ -9,8 +9,8 @@ from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 import pandas as pd
 
-os.chdir('/home/adminc/Documents/admin_cc3d/Output')
-hetero_adh_02 = pd.read_csv('hetero_adh_df_021025')
+# os.chdir('/home/adminc/Documents/admin_cc3d/Output')
+# hetero_adh_02 = pd.read_csv('hetero_adh_df_021025')
 #hetero_adh_03 = pd.read_csv('hetero_adh_df_031025')
 #hetero_adh_04 = pd.read_csv('hetero_adh_df_041025')
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
@@ -134,12 +134,17 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for n in trange(len(hetero_adh_02), desc='Batch progress'):
-        main(hetero_adh_02.iloc[n, 0], hetero_adh_02.iloc[n, 1], hetero_adh_02.iloc[n, 2],
-             hetero_adh_02.iloc[n, 3], hetero_adh_02.iloc[n, 4], hetero_adh_02.iloc[n, 5],
-             hetero_adh_02.iloc[n, 6], hetero_adh_02.iloc[n, 7], hetero_adh_02.iloc[n, 8], 
-             hetero_adh_02.iloc[n, 9])
+    main(0.00, 53.57, 19.23, 63.64, 64.21, 71.17, 44.23, 0.0, 45.62, 4.44)
 
-finish_cells = {'Num_finishing_cells': num_cells}
-finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('hetero_finish_cells_f1_02.csv', index=False)
+
+# Execute simulation with given adhesion values (jaa, jab, jbb)
+# if __name__ == '__main__':
+#     for n in trange(len(hetero_adh_02), desc='Batch progress'):
+#         main(hetero_adh_02.iloc[n, 0], hetero_adh_02.iloc[n, 1], hetero_adh_02.iloc[n, 2],
+#              hetero_adh_02.iloc[n, 3], hetero_adh_02.iloc[n, 4], hetero_adh_02.iloc[n, 5],
+#              hetero_adh_02.iloc[n, 6], hetero_adh_02.iloc[n, 7], hetero_adh_02.iloc[n, 8], 
+#              hetero_adh_02.iloc[n, 9])
+
+# finish_cells = {'Num_finishing_cells': num_cells}
+# finish_cells_df = pd.DataFrame(finish_cells)
+# finish_cells_df.to_csv('hetero_finish_cells_f1_02.csv', index=False)
