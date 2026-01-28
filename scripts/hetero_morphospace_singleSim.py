@@ -94,7 +94,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Cell Distribution Initialization #
     ####################################
     # Initialize cells over the entire domain.
-    init_specs = PIFInitializer(pif_name='checkerboard_2alleles_evoltest.pif')
+    init_specs = PIFInitializer(pif_name='checkerboard_2alleles.pif')
     specs.append(init_specs)
 
     #####################
@@ -108,13 +108,6 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     cc3d_sim.init()
     cc3d_sim.start()
 
-    #############
-    # Execution #
-    #############
-    # Execute num_steps.
-    for _ in trange(num_steps, desc=f'Simulation {a1a1}, {a1a2}, {a2a2}, {a1b1}, {a1b2}, {a2b1}, {a2b2}, {b1b1}, {b1b2}, {b2b2}'):
-        cc3d_sim.step()
-
     #################
     # Visualization #
     #################
@@ -124,6 +117,13 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 
     # Wait for the user to stop simulation.
     input('Press any key to continue...')
+
+    #############
+    # Execution #
+    #############
+    # Execute num_steps.
+    for _ in trange(num_steps, desc=f'Simulation {a1a1}, {a1a2}, {a2a2}, {a1b1}, {a1b2}, {a2b1}, {a2b2}, {b1b1}, {b1b2}, {b2b2}'):
+        cc3d_sim.step()
 
     ################
     # Data Storage #
