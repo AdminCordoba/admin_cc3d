@@ -105,7 +105,7 @@ aas = pd.DataFrame(flattened.iloc[:, 0].tolist(), columns = sorted_js[0:3])
 abs = pd.DataFrame(flattened.iloc[:, 1].tolist(), columns = sorted_js[3:7])
 bbs = pd.DataFrame(flattened.iloc[:, 2].tolist(), columns = sorted_js[7:10])
 hetero_adh_df = pd.concat([aas, abs, bbs], axis = 1)
-hetero_adh_df.to_csv('hetero_adh_df_290126', index=False)
+hetero_adh_df.to_csv('hetero_adh_df_310126', index=False)
 
 flattened_stats = pd.DataFrame([row for row in stats_check])
 aas_stats = pd.DataFrame(flattened_stats.iloc[:, 0].tolist(), columns = ['aa_provided_mean', 'aa_sample_mean',
@@ -115,7 +115,7 @@ abs_stats = pd.DataFrame(flattened_stats.iloc[:, 1].tolist(), columns = ['ab_pro
 bbs_stats = pd.DataFrame(flattened_stats.iloc[:, 2].tolist(), columns = ['bb_provided_mean', 'bb_sample_mean',
                                                                          'bb_provided_std', 'bb_sample_std'])
 stats_check_df = pd.concat([aas_stats, abs_stats, bbs_stats], axis = 1)
-stats_check_df.to_csv('stats_check_df_290126', index=False)
+stats_check_df.to_csv('stats_check_df_310126', index=False)
 
 # print(hetero_adh_df.iloc[0:10,:])
 # print(stats_check_df.iloc[0:10,:])
