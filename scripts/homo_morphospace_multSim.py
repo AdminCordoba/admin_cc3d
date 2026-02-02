@@ -99,16 +99,6 @@ def main(jaa, jab, jbb):
     cc3d_sim.init()
     cc3d_sim.start()
 
-    #################
-    # Visualization #
-    #################
-    # Show a single frame to visualize simulation data as it is generated. In this case only last step will
-    # be visualized.
-    cc3d_sim.visualize()
-
-    # Wait for the user to stop simulation.
-    input('Press any key to continue...')
-
     #############
     # Execution #
     #############
