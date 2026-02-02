@@ -10,8 +10,8 @@ from tqdm.auto import trange
 from adhvalues import combs
 import pandas as pd
 
-os.chdir('/home/admincordoba/Documents/Adhesividad/scripts')
-output_dir = '/home/admincordoba/Documents/Adhesividad/Output/homo_11x11_240925'
+os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/homo_11x11_020226'
 sims_order = []
 
 num_steps = 30500
@@ -99,6 +99,16 @@ def main(jaa, jab, jbb):
     cc3d_sim.init()
     cc3d_sim.start()
 
+    #################
+    # Visualization #
+    #################
+    # Show a single frame to visualize simulation data as it is generated. In this case only last step will
+    # be visualized.
+    cc3d_sim.visualize()
+
+    # Wait for the user to stop simulation.
+    input('Press any key to continue...')
+
     #############
     # Execution #
     #############
@@ -127,4 +137,4 @@ if __name__ == '__main__':
 
 finish_cells = {'Sim': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('finish_cells.csv', index=False)
+finish_cells_df.to_csv('homo_finish_cells_020226.csv', index=False)
