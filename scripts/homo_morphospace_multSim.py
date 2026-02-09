@@ -11,7 +11,7 @@ from adhvalues import combs
 import pandas as pd
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/homo_11x11_090226'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/homo_11x11_100226'
 sims_order = []
 
 num_steps = 30500
@@ -127,4 +127,4 @@ if __name__ == '__main__':
 
 finish_cells = {'Sim': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('homo_finish_cells_090226.csv', index=False)
+finish_cells_df.to_csv('homo_finish_cells_100226.csv', index=False)
