@@ -8,21 +8,18 @@ from hetero_names import sorted_js
 #################################################################################
 
 # Set standard deviation, formulas to estimate distribution parameters and lists to store values
-media = 20
+media = 50
 std = 20
 variance = std**2
 tetha = variance/media
 alpha = (media**2)/variance
-print(alpha)
-print(tetha)
 
-'''
 hetero_adh = []
 stats_check = []
 
 # Get means from adhvalues script, draw values from distribution, store them and store their stats to
 # compare with desired means and stds
-for n in range(2):
+for n in range(1):
     sublist =[]
     stats = []
 
@@ -83,4 +80,3 @@ stats_check_df.to_csv('statsCheck_singleSim_50', index=False)
 
 # print(hetero_adh_df.iloc[0:10,:])
 # print(stats_check_df.iloc[0:10,:])
-'''

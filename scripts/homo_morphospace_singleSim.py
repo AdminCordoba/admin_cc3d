@@ -4,14 +4,16 @@ from cc3d.core.PyCoreSpecs import CellTypePlugin, VolumePlugin, SurfacePlugin
 from cc3d.core.PyCoreSpecs import ContactPlugin, ConnectivityGlobalPlugin
 from cc3d.core.PyCoreSpecs import PIFInitializer
 from cc3d.core.PySteppables import *
-from explicit_cycles_annealing import TempAnnealingSteppable
+from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
+import pandas as pd
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-#output_dir = '/home/adminc/Documents/admin_cc3d/Output'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/evol_homo_test'
 
 num_steps = 30500
+sim_index = 1
 
 def main(jaa, jab, jbb):
     ###############
@@ -20,6 +22,7 @@ def main(jaa, jab, jbb):
     # Start a list of core specs that define the simulation by specifying a two-dimensional simulation
     # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
     # temperature.
+    global sim_index
     dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
@@ -105,15 +108,13 @@ def main(jaa, jab, jbb):
     for _ in trange(num_steps, desc=f'Simulation {jaa}, {jab}, {jbb}'):
         cc3d_sim.step()
 
-    #################
-    # Visualization #
-    #################
-    # Show a single frame to visualize simulation data as it is generated. In this case only last step will
-    # be visualized.
-    cc3d_sim.visualize()
-
-    # Wait for the user to stop simulation.
-    input('Press any key to continue...')
+    ################
+    # Data Storage #
+    ################
+    # Store the final cells positions.
+    cc3d_sim.store_lattice_snapshot(
+        output_dir_name=output_dir,
+        output_file_core_name=f'sim_{jaa}_{jab}_{jbb}_{sim_index}')
 
     #####################
     # Finish simulation #
@@ -122,4 +123,10 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    main(5, 10, 5)
+    for n in trange(200, desc='Batch progress'):
+        main(50, 50, 50)
+        sim_index += 1
+
+finish_cells = {'Num_finishing_cells': num_cells}
+finish_cells_df = pd.DataFrame(finish_cells)
+finish_cells_df.to_csv('evol_homo_test.csv', index=False)
