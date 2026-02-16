@@ -8,15 +8,14 @@ from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 import pandas as pd
+import random
 
-# os.chdir('/home/adminc/Documents/admin_cc3d/Output')
-# hetero_adh_02 = pd.read_csv('hetero_adh_df_021025')
-#hetero_adh_03 = pd.read_csv('hetero_adh_df_031025')
-#hetero_adh_04 = pd.read_csv('hetero_adh_df_041025')
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/f1_hetero_02'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/evol_hetero_test'
+checkeboard_csv = pd.read_csv('checkerboard_2alleles.csv', header = None)
 
 num_steps = 30500
+sim_index = 1
 
 def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     ###############
@@ -25,6 +24,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Start a list of core specs that define the simulation by specifying a two-dimensional simulation
     # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
     # temperature.
+    global sim_index
     dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
@@ -97,6 +97,29 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     ####################################
     # Cell Distribution Initialization #
     ####################################
+    # Setting new generation F1 pif file
+    cell_type_a = ["a1", "a2"]
+    cell_type_b = ["b1", "b2"]
+    weights_a = [1, 1]
+    weights_b = [1, 1]
+
+    a_cells_f1 = random.choices(cell_type_a, weights = weights_a, k = 32)
+    b_cells_f1 = random.choices(cell_type_b, weights = weights_b, k = 32)
+
+    f1 = [a_cells_f1[0:2], b_cells_f1[0:2], a_cells_f1[2:4], b_cells_f1[2:4],
+        b_cells_f1[4:6], a_cells_f1[4:6], b_cells_f1[6:8], a_cells_f1[6:8],
+        a_cells_f1[8:10], b_cells_f1[8:10], a_cells_f1[10:12], b_cells_f1[10:12],
+        b_cells_f1[12:14], a_cells_f1[12:14], b_cells_f1[14:16], a_cells_f1[14:16],
+        a_cells_f1[16:18], b_cells_f1[16:18], a_cells_f1[18:20], b_cells_f1[18:20],
+        b_cells_f1[20:22], a_cells_f1[20:22], b_cells_f1[22:24], a_cells_f1[22:24],
+        a_cells_f1[24:26], b_cells_f1[24:26], a_cells_f1[26:28], b_cells_f1[26:28],
+        b_cells_f1[28:30], a_cells_f1[28:30], b_cells_f1[30:32], a_cells_f1[30:32]]
+    f1 = [item for sublist in f1 for item in sublist]
+
+    checkeboard_csv.iloc[:, 1] = f1
+    print(checkeboard_csv)
+    checkeboard_csv.to_csv('checkerboard_2alleles_f1.pif', sep=' ', index=False, header=False)
+    
     # Initialize cells over the entire domain.
     init_specs = PIFInitializer(pif_name='checkerboard_2alleles_f1.pif')
     specs.append(init_specs)
@@ -125,7 +148,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Store the final cells positions.
     cc3d_sim.store_lattice_snapshot(
         output_dir_name=output_dir,
-        output_file_core_name=f'sim_{a1a1}_{a1a2}_{a2a2}_{a1b1}_{a1b2}_{a2b1}_{a2b2}_{b1b1}_{b1b2}_{b2b2}')
+        output_file_core_name=f'sim_{a1a1}_{a1a2}_{a2a2}_{a1b1}_{a1b2}_{a2b1}_{a2b2}_{b1b1}_{b1b2}_{b2b2}_f1_{sim_index}')
     
     #####################
     # Finish simulation #
@@ -134,17 +157,10 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    main(0.00, 53.57, 19.23, 63.64, 64.21, 71.17, 44.23, 0.0, 45.62, 4.44)
+    for n in trange(100, desc='Batch progress'):
+        main(17.62, 57.21, 30.31, 54.56, 35.66, 53.94, 67.44, 92.7, 56.05, 33.4)
+        sim_index += 1
 
-
-# Execute simulation with given adhesion values (jaa, jab, jbb)
-# if __name__ == '__main__':
-#     for n in trange(len(hetero_adh_02), desc='Batch progress'):
-#         main(hetero_adh_02.iloc[n, 0], hetero_adh_02.iloc[n, 1], hetero_adh_02.iloc[n, 2],
-#              hetero_adh_02.iloc[n, 3], hetero_adh_02.iloc[n, 4], hetero_adh_02.iloc[n, 5],
-#              hetero_adh_02.iloc[n, 6], hetero_adh_02.iloc[n, 7], hetero_adh_02.iloc[n, 8], 
-#              hetero_adh_02.iloc[n, 9])
-
-# finish_cells = {'Num_finishing_cells': num_cells}
-# finish_cells_df = pd.DataFrame(finish_cells)
-# finish_cells_df.to_csv('hetero_finish_cells_f1_02.csv', index=False)
+finish_cells = {'Num_finishing_cells': num_cells}
+finish_cells_df = pd.DataFrame(finish_cells)
+finish_cells_df.to_csv('evol_hetero_test_f1.csv', index=False)

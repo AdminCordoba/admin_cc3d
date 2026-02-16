@@ -26,5 +26,4 @@ print(f1)
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
 checkeboard_csv = pd.read_csv('checkerboard_2alleles.csv', header = None)
 checkeboard_csv.iloc[:, 1] = f1
-checkeboard_csv.to_csv('checkerboard_2alleles_f1.csv')
-# Next, I had to manually remove the first column, ie in google sheets, and then convert csv to pif, i.e. replace all commas with spaces and rename file
+print(checkeboard_csv)
