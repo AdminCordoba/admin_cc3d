@@ -113,13 +113,9 @@ def parse_vtk(filepath):
         )
     )
 
-    # Round centroids to 2 decimal places and store as a single readable string
-    centroid_df['centroid'] = (
-        '(' +
-        centroid_df['centroid_x'].round(2).astype(str) + ', ' +
-        centroid_df['centroid_y'].round(2).astype(str) +
-        ')'
-    )
+    # Round centroids to 2 decimal places
+    centroid_df['centroid_x'] = centroid_df['centroid_x'].round(2)
+    centroid_df['centroid_y'] = centroid_df['centroid_y'].round(2)
 
     # Add metadata columns
     centroid_df.insert(0, 'sim_type',     sim_type)
@@ -131,7 +127,7 @@ def parse_vtk(filepath):
     # Final column order
     centroid_df = centroid_df[[
         'sim_type', 'adhesiveness', 'sim_id', 'generation',
-        'file_name', 'centroid', 'cell_id', 'cell_type'
+        'file_name', 'centroid_x', 'centroid_y', 'cell_id', 'cell_type'
     ]]
 
     return centroid_df
