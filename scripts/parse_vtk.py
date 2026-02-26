@@ -140,7 +140,7 @@ def parse_vtk(filepath):
 # --- Main ---
 # Only change this: set the parent 'Output' directory.
 # os.walk will recursively find every .vtk file in all subdirectories beneath it.
-parent_dir = '/home/adminc/Documents/admin_cc3d/Output'
+parent_dir = '/home/adminc/Documents/admin_cc3d/Output/evol_test'
 
 vtk_files = [
     os.path.join(root, file)
@@ -161,7 +161,7 @@ else:
             all_dfs.append(df)
 
     combined = pd.concat(all_dfs, ignore_index=True)
-    out_path = os.path.join(parent_dir, 'vtk_centroids.csv')
+    out_path = os.path.join(parent_dir, 'evoltest_centroids.csv')
     combined.to_csv(out_path, index=False)
     print(f"\nDone! Saved {len(combined):,} rows (one per cell per simulation) to {out_path}")
     print(combined.head(10).to_string())
