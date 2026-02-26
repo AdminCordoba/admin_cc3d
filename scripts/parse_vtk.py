@@ -86,6 +86,11 @@ def parse_vtk(filepath):
         generation   = None
         sim_id       = None
         print(f"  WARNING: could not parse filename '{filename}'")
+        
+    # Override rule: all homo simulations with sim_id 101-200 are f1,
+    # regardless of whether '_f1_' appears in the filename.
+    if sim_type == 'homo' and sim_id is not None and sim_id > 100:
+        generation = 'f1'
 
     df = pd.DataFrame({
         'sim_type':     sim_type,

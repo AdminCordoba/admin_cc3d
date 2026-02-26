@@ -9,7 +9,7 @@ from matplotlib.colors import ListedColormap
 # CONFIGURATION — only edit these three lines
 # =============================================================================
 CSV_PATH  = '/home/adminc/Documents/admin_cc3d/Output/evol_test/evoltest_combined.csv'
-FILE_NAME = 'sim_17.62_57.21_30.31_54.56_35.66_53.94_67.44_92.7_56.05_33.4_4_30500.vtk'   # exact file name to plot
+FILE_NAME = 'sim_50_50_50_4_30500.vtk'   # exact file name to plot
 OUTPUT_DIR = os.path.dirname(CSV_PATH)    # plot saved next to the CSV
 # =============================================================================
 
