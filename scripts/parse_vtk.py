@@ -81,9 +81,11 @@ def parse_vtk(filepath):
         sim_id       = None
         print(f"  WARNING: could not parse filename '{filename}'")
 
-    # Override: homo simulations with sim_id 101-200 are always f1
+    # Override: homo simulations with sim_id 101-200 are always f1,
+    # and their sim_id is renumbered to 1-100 by subtracting 100.
     if sim_type == 'homo' and sim_id is not None and sim_id > 100:
         generation = 'f1'
+        sim_id = sim_id - 100
 
     # --- Compute centroids ---
     # Build a pixel-level dataframe, then group by cell_id to get mean x and y.
@@ -124,10 +126,15 @@ def parse_vtk(filepath):
     centroid_df.insert(3, 'generation',   generation)
     centroid_df.insert(4, 'file_name',    filename)
 
+    # Add patient_id and picture_id as mirrors of sim_id
+    centroid_df['patient_id'] = sim_id
+    centroid_df['picture_id'] = sim_id
+
     # Final column order
     centroid_df = centroid_df[[
         'sim_type', 'adhesiveness', 'sim_id', 'generation',
-        'file_name', 'centroid_x', 'centroid_y', 'cell_id', 'cell_type'
+        'file_name', 'centroid_x', 'centroid_y', 'cell_id', 'cell_type',
+        'patient_id', 'picture_id'
     ]]
 
     return centroid_df
