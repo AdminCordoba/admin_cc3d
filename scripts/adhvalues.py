@@ -6,9 +6,9 @@ import pandas as pd
 import os
 
 # 11*11*11
-vals = np.linspace(1, 100, 11)
+vals = np.linspace(1, 100, 5)
 vals = [int(n) for n in vals]
-# print(vals)
+print(vals)
 
 combs = []
 for jaa in vals:
@@ -16,9 +16,9 @@ for jaa in vals:
         for jbb in vals:
             combs.append([jaa, jab, jbb])
 
-# print(len(combs)) #1331
+print(len(combs)) #1331
 combs = np.array(combs)
-# print(combs)
+print(combs)
 
 # combs_df = pd.DataFrame(combs)
 # os.chdir('/home/adminc/Documents/admin_cc3d/Output')

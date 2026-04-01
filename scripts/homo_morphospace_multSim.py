@@ -7,14 +7,14 @@ from cc3d.core.PySteppables import *
 from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
-from adhvalues import combs
 import pandas as pd
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/homo_11x11_100226'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_adh/1_100_1_homo'
 sims_order = []
 
 num_steps = 30500
+sim_index = 1
 
 def main(jaa, jab, jbb):
     ###############
@@ -23,6 +23,7 @@ def main(jaa, jab, jbb):
     # Start a list of core specs that define the simulation by specifying a two-dimensional simulation
     # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
     # temperature.
+    global sim_index
     dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
@@ -112,7 +113,7 @@ def main(jaa, jab, jbb):
     # Store the final cell-id and cell-type positions.
     cc3d_sim.store_lattice_snapshot(
         output_dir_name=output_dir,
-        output_file_core_name=f'sim_{jaa}_{jab}_{jbb}')
+        output_file_core_name=f'sim_{jaa}_{jab}_{jbb}_{sim_index}')
     
     #####################
     # Finish simulation #
@@ -121,10 +122,11 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for n in trange(len(combs), desc='Batch progress'):
-        main(combs[n][0], combs[n][1], combs[n][2])
-        sims_order.append(combs[n])
+    for n in trange(100, desc='Batch progress'):
+        main(1, 100, 1)
+        sims_order.append(n)
+        sim_index += 1
 
 finish_cells = {'Sim': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('homo_finish_cells_100226.csv', index=False)
+finish_cells_df.to_csv('finish_cells_1_100_1_homo.csv', index=False)
