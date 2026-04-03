@@ -8,9 +8,11 @@ from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 import pandas as pd
+from adhvalues import random_combs
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_adh/1_100_1_homo'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_adh'
+sims = []
 sims_order = []
 
 num_steps = 30500
@@ -122,11 +124,14 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for n in trange(100, desc='Batch progress'):
-        main(1, 100, 1)
-        sims_order.append(n)
-        sim_index += 1
+    for m in range(9):
+        for n in trange(100, desc='Batch progress'):
+            main(random_combs[m][0], random_combs[m][1], random_combs[m][2])
+            sims.append(random_combs[m])
+            sims_order.append(n)
+            sim_index += 1
+        sim_index = 1
 
-finish_cells = {'Sim': sims_order, 'Num_finishing_cells': num_cells}
+finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('finish_cells_1_100_1_homo.csv', index=False)
+finish_cells_df.to_csv('homo_finish_cells.csv', index=False)
