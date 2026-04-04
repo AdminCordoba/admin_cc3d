@@ -8,10 +8,10 @@ from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 import pandas as pd
-from adhvalues import random_combs
+from adhvalues import heritability_combs
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_adh'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/heritability_test'
 sims = []
 sims_order = []
 
@@ -124,14 +124,14 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for m in range(9):
-        for n in trange(100, desc='Batch progress'):
-            main(random_combs[m][0], random_combs[m][1], random_combs[m][2])
-            sims.append(random_combs[m])
+    for m in range(25):
+        for n in trange(200, desc='Batch progress'):
+            main(heritability_combs[m][0], heritability_combs[m][1], heritability_combs[m][2])
+            sims.append(heritability_combs[m])
             sims_order.append(n)
             sim_index += 1
         sim_index = 1
 
 finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('homo_finish_cells.csv', index=False)
+finish_cells_df.to_csv('homo_finish_cells_heritability.csv', index=False)
