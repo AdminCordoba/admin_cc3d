@@ -7,13 +7,16 @@ from cc3d.core.PySteppables import *
 from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
-from gamma import hetero_adh_df
 import pandas as pd
+from gamma import hetero_adh_df
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/hetero_11x11_030226'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_adh_hetero'
+sims = []
+sims_order = []
 
 num_steps = 30500
+sim_index = 1
 
 def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     ###############
@@ -22,6 +25,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Start a list of core specs that define the simulation by specifying a two-dimensional simulation
     # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
     # temperature.
+    global sim_index
     dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
@@ -122,7 +126,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Store the final cells positions.
     cc3d_sim.store_lattice_snapshot(
         output_dir_name=output_dir,
-        output_file_core_name=f'sim_{a1a1}_{a1a2}_{a2a2}_{a1b1}_{a1b2}_{a2b1}_{a2b2}_{b1b1}_{b1b2}_{b2b2}')
+        output_file_core_name=f'sim_{a1a1}_{a1a2}_{a2a2}_{a1b1}_{a1b2}_{a2b1}_{a2b2}_{b1b1}_{b1b2}_{b2b2}_{sim_index}')
     
     #####################
     # Finish simulation #
@@ -131,12 +135,17 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for n in trange(len(hetero_adh_df), desc='Batch progress'):
-        main(hetero_adh_df.iloc[n, 0], hetero_adh_df.iloc[n, 1], hetero_adh_df.iloc[n, 2],
-             hetero_adh_df.iloc[n, 3], hetero_adh_df.iloc[n, 4], hetero_adh_df.iloc[n, 5],
-             hetero_adh_df.iloc[n, 6], hetero_adh_df.iloc[n, 7], hetero_adh_df.iloc[n, 8], 
-             hetero_adh_df.iloc[n, 9])
+    for m in trange(10, desc='Overall batch progess'):
+        for n in trange(100, desc='Single sim batch progress'):
+            main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
+             hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
+             hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
+             hetero_adh_df.iloc[m, 9])
+            sims.append(hetero_adh_df.iloc[m])
+            sims_order.append(n)
+            sim_index += 1
+        sim_index = 1
 
-finish_cells = {'Num_finishing_cells': num_cells}
+finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('hetero_finish_cells_030226.csv', index=False)
+finish_cells_df.to_csv('hetero_finish_cells_samemean.csv', index=False)

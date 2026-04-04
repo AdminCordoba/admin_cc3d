@@ -10,7 +10,8 @@ from tqdm.auto import trange
 import pandas as pd
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/evol_homo_test'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_adh'
+sims_order = []
 
 num_steps = 30500
 sim_index = 1
@@ -87,8 +88,6 @@ def main(jaa, jab, jbb):
     # Initialize cells over the entire domain.
     init_specs = PIFInitializer(pif_name='checkerboard.pif')
     specs.append(init_specs)
-    # init_specs.region_new(gap=0, width=8, radius=40, center=(50,50,0), cell_types=["a", "b"])
-    # init_specs.region_new(width=10, pt_min=(0,0,0), pt_max=(dim_x, dim_y, 1), cell_types=["a", "b"])
 
     #####################
     # Simulation Launch #
@@ -123,10 +122,11 @@ def main(jaa, jab, jbb):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for n in trange(200, desc='Batch progress'):
+    for n in trange(100, desc='Batch progress'):
         main(50, 50, 50)
+        sims_order.append(n)
         sim_index += 1
 
 finish_cells = {'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('evol_homo_test.csv', index=False)
+finish_cells_df.to_csv('samemean_homo_finish_cells_50.csv', index=False)

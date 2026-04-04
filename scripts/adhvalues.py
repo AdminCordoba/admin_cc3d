@@ -20,8 +20,18 @@ for jaa in vals:
 print(len(combs)) #1331
 combs = np.array(combs)
 
-random_indices = np.random.choice(combs.shape[0], size=9, replace=False)
-random_combs = combs[random_indices]
+#random_indices = np.random.choice(combs.shape[0], size=9, replace=False)
+#random_combs = combs[random_indices]
+random_combs = [[25, 1, 100], 
+                [75, 1, 75], 
+                [25, 75, 100], 
+                [1, 50, 50], 
+                [1, 50, 100],
+                [50, 75, 1], 
+                [1, 1, 100], 
+                [50, 25, 1], 
+                [25, 25, 100], 
+                [50, 50, 50]]
 print(random_combs)
 
 # combs_df = pd.DataFrame(combs)
