@@ -1,7 +1,7 @@
 # import math
 from scipy.stats import gamma
 import numpy as np
-from adhvalues import random_combs
+from adhvalues import heritability_combs
 import pandas as pd
 from hetero_names import sorted_js
 
@@ -49,12 +49,12 @@ stats_check = []
 
 # Get means from adhvalues script, draw values from distribution, store them and store their stats to
 # compare with desired means and stds
-for n in range(len(random_combs)):
+for n in range(len(heritability_combs)):
     sublist =[]
     stats = []
 
     # jaa
-    media = random_combs[n][0]
+    media = heritability_combs[n][0]
     tetha = variance/media
     alpha = (media**2)/variance
     num_samples = 3
@@ -68,7 +68,7 @@ for n in range(len(random_combs)):
     sublist.append(random_values_array)
 
     #jab
-    media = random_combs[n][1]
+    media = heritability_combs[n][1]
     tetha = variance/media
     alpha = (media**2)/variance
     num_samples = 4
@@ -82,7 +82,7 @@ for n in range(len(random_combs)):
     sublist.append(random_values_array)
     
     #jbb
-    media = random_combs[n][2]
+    media = heritability_combs[n][2]
     tetha = variance/media
     alpha = (media**2)/variance
     num_samples = 3
@@ -106,7 +106,7 @@ abs = pd.DataFrame(flattened.iloc[:, 1].tolist(), columns = sorted_js[3:7])
 bbs = pd.DataFrame(flattened.iloc[:, 2].tolist(), columns = sorted_js[7:10])
 hetero_adh_df = pd.concat([aas, abs, bbs], axis = 1)
 print(hetero_adh_df)
-hetero_adh_df.to_csv('hetero_adh_df_samemean', index=False)
+hetero_adh_df.to_csv('hetero_adh_df_heritability', index=False)
 
 flattened_stats = pd.DataFrame([row for row in stats_check])
 aas_stats = pd.DataFrame(flattened_stats.iloc[:, 0].tolist(), columns = ['aa_provided_mean', 'aa_sample_mean',
@@ -116,7 +116,7 @@ abs_stats = pd.DataFrame(flattened_stats.iloc[:, 1].tolist(), columns = ['ab_pro
 bbs_stats = pd.DataFrame(flattened_stats.iloc[:, 2].tolist(), columns = ['bb_provided_mean', 'bb_sample_mean',
                                                                          'bb_provided_std', 'bb_sample_std'])
 stats_check_df = pd.concat([aas_stats, abs_stats, bbs_stats], axis = 1)
-stats_check_df.to_csv('stats_check_df_samemean', index=False)
+stats_check_df.to_csv('stats_check_df_heritability', index=False)
 
 # print(hetero_adh_df.iloc[0:10,:])
 # print(stats_check_df.iloc[0:10,:])

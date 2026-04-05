@@ -11,7 +11,7 @@ import pandas as pd
 from gamma import hetero_adh_df
 
 os.chdir('/home/adminc/Documents/admin_cc3d/scripts')
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_adh_hetero'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/heritability_test_hetero'
 sims = []
 sims_order = []
 
@@ -135,8 +135,8 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    for m in trange(10, desc='Overall batch progess'):
-        for n in trange(100, desc='Single sim batch progress'):
+    for m in trange(25, desc=' Overall batch progess'):
+        for n in trange(100, desc=' Single sim batch progress'):
             main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
              hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
              hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
@@ -148,4 +148,4 @@ if __name__ == '__main__':
 
 finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('hetero_finish_cells_samemean.csv', index=False)
+finish_cells_df.to_csv('hetero_finish_cells_heritability.csv', index=False)
