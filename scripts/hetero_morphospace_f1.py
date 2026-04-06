@@ -121,7 +121,6 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     f1 = [item for sublist in f1 for item in sublist]
 
     checkeboard_csv.iloc[:, 1] = f1
-    print(checkeboard_csv)
     checkeboard_csv.to_csv('checkerboard_2alleles_f1.pif', sep=' ', index=False, header=False)
     
     # Initialize cells over the entire domain.
