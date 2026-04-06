@@ -136,7 +136,7 @@ if __name__ == '__main__':
         main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2], hetero_adh_df.iloc[m, 3], 
              hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5], hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], 
              hetero_adh_df.iloc[m, 8], hetero_adh_df.iloc[m, 9])
-        sims.append(hetero_adh_df[m])
+        sims.append(hetero_adh_df.iloc[m])
 
 finish_cells = {'Sim_name':sims, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
