@@ -7,8 +7,8 @@ from matplotlib.ticker import MultipleLocator
 # =============================================================================
 # CONFIGURATION — only edit these three lines
 # =============================================================================
-CSV_PATH  = '/home/adminc/Documents/admin_cc3d/Output/evol_test/evoltest_centroids.csv'
-FILE_NAME = 'sim_17.62_57.21_30.31_54.56_35.66_53.94_67.44_92.7_56.05_33.4_4_30500.vtk'   # exact file name to plot
+CSV_PATH  = '/home/adminc/Documents/admin_cc3d/Output/heritability_test/vis_check/heritability_centroids_67_67_34.csv'
+FILE_NAME = 'sim_80.16_61.38_77.08_34.16_71.16_46.48_72.83_24.31_31.83_25.95_53_30500.vtk'   # exact file name to plot
 OUTPUT_DIR = os.path.dirname(CSV_PATH)    # plot saved next to the CSV
 # =============================================================================
 
