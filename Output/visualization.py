@@ -9,9 +9,9 @@ import numpy as np
 # Visualización de morfoespacios #
 ##################################
 
-os.chdir('/home/adminc/Documents/admin_cc3d/Output/heritability_test/vis_check')
-input_dir = '/home/adminc/Documents/admin_cc3d/Output/heritability_test/vis_check'
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/heritability_test/vis_check'
+os.chdir('/home/adminc/Documents/admin_cc3d/Output/same_mean_test/vis_check')
+input_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_test/vis_check'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_test/vis_check'
 
 # Matplotlib function for 2D visualization with cell borders
 def visualize_with_matplotlib(filename):
