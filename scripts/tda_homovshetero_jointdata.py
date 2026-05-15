@@ -14,7 +14,7 @@ Example:
 Extracted columns added to the dataframe:
     - hetero_morphospace : 6-digit date string, e.g. '300126'
     - homo_morphospace   : 6-digit date string, e.g. '050226'
-    - celltype           : one of A, B, AB, x
+    - celltype           : one of A, B, AB, X
     - dim                : one of dim0, dim1
     - linkage            : one of average, complete, single, ward
 """
@@ -28,13 +28,13 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Configuration — edit ROOT_DIR before running
 # ---------------------------------------------------------------------------
-ROOT_DIR = Path(".")          # <-- set this to your top-level folder
-OUTPUT_FILE = Path("combined_data.csv")
+ROOT_DIR = Path("/home/adminc/Documents/admin_cc3d/Output/tda_homovshetero")
+OUTPUT_FILE = Path("tda_homovshetero.csv")
 
 # Regex that matches the filename (stem, without .csv)
 # Groups: (hetero_date, homo_date, celltype, dim, linkage)
 PATTERN = re.compile(
-    r"comb_\d+__hetero_11x11_(\d{6})__homo_11x11_(\d{6})_(AB|A|B|x)_(dim\d+)_(average|complete|single|ward)",
+    r"comb_\d+__hetero_11x11_(\d{6})__homo_11x11_(\d{6})_(AB|A|B|X)_(dim\d+)_(average|complete|single|ward)",
     re.IGNORECASE,
 )
 
@@ -50,11 +50,11 @@ def extract_metadata(stem: str) -> dict | None:
     if not m:
         return None
     return {
-        "hetero_morphospace": m.group(1),
-        "homo_morphospace":   m.group(2),
-        "celltype":           m.group(3),
-        "dim":                m.group(4),
         "linkage":            m.group(5).lower(),
+        "dim":                m.group(4),
+        "celltype":           m.group(3),
+        "homo_morphospace":   m.group(2),
+        "hetero_morphospace": m.group(1),
     }
 
 
@@ -98,7 +98,12 @@ def combine_csvs(root: Path) -> pd.DataFrame:
             print(f"    {p.relative_to(root)}")
 
     if not frames:
-        sys.exit("No matching CSV files were loaded. Check the filename pattern.")
+        print("\nDEBUG — files found but none matched the pattern:")
+        for p in csv_files[:20]:  # show up to 20 as a sample
+            print(f"  {p.name}")
+        sys.exit("\nNo matching CSV files were loaded. "
+                 "Check that ROOT_DIR points to the right folder and that "
+                 "filenames follow the expected pattern.")
 
     combined = pd.concat(frames, ignore_index=True)
     return combined
