@@ -4,6 +4,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import mannwhitneyu
+import matplotlib.ticker as ticker
 
 
 #######################################################
@@ -52,75 +53,49 @@ dataframes = {
     'A-dim0': comb_K_A_dim0,
     'A-dim1': comb_K_A_dim1,
     'B-dim0': comb_K_B_dim0,
-    'B-dim1': comb_K_B_dim1,
+    'B-dim1': comb_K_B_dim1
 }
 
 ## Global histograms
-fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
 color_homo = 'dodgerblue'
 color_hetero = 'limegreen'
 label_homo = 'clusters_homo'
 label_hetero = 'clusters_hetero'
-n_bins = 30
 base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/'
 
-# --- Row 0 ---
-sns.histplot(data=comb_K_X_dim0, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=axes[0, 0])
-sns.histplot(data=comb_K_X_dim0, x='clusters_hetero', color=color_hetero, label=label_hetero, bins=n_bins, ax=axes[0, 0])
-axes[0, 0].set_xlabel('X-dim0')
-axes[0, 0].grid(True)
+def plot_global_histograms(dfs, title, save_path, color_homo, color_hetero, label_homo, label_hetero, n_bins=30):
+    fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
+    axes_flat = axes.flatten()
 
-sns.histplot(data=comb_K_A_dim0, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=axes[0, 1])
-sns.histplot(data=comb_K_A_dim0, x='clusters_hetero', color=color_hetero, label=label_hetero, bins=n_bins, ax=axes[0, 1])
-axes[0, 1].set_xlabel('A-dim0')
-axes[0, 1].grid(True)
+    for ax, (name, df) in zip(axes_flat, dfs.items()):
+        sns.histplot(data=df, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=ax)
+        sns.histplot(data=df, x='clusters_hetero', color=color_hetero, label=label_hetero, bins=n_bins, ax=ax)
+        ax.set_xlabel(name)
+        ax.grid(True)
 
-sns.histplot(data=comb_K_B_dim0, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=axes[0, 2])
-sns.histplot(data=comb_K_B_dim0, x='clusters_hetero', color=color_hetero, label=label_hetero, bins=n_bins, ax=axes[0, 2])
-axes[0, 2].set_xlabel('B-dim0')
-axes[0, 2].grid(True)
+    handles, labels = axes_flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.02))
+    fig.suptitle(title)
 
-# --- Row 1 ---
-sns.histplot(data=comb_K_X_dim1, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=axes[1, 0])
-sns.histplot(data=comb_K_X_dim1, x='clusters_hetero', color=color_hetero, label=label_hetero, bins=n_bins, ax=axes[1, 0])
-axes[1, 0].set_xlabel('X-dim1')
-axes[1, 0].grid(True)
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+    print(f'Saved: {save_path}')
 
-sns.histplot(data=comb_K_A_dim1, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=axes[1, 1])
-sns.histplot(data=comb_K_A_dim1, x='clusters_hetero', color=color_hetero, label=label_hetero, bins=n_bins, ax=axes[1, 1])
-axes[1, 1].set_xlabel('A-dim1')
-axes[1, 1].grid(True)
-
-sns.histplot(data=comb_K_B_dim1, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=axes[1, 2])
-sns.histplot(data=comb_K_B_dim1, x='clusters_hetero', color=color_hetero, label=label_hetero, bins=n_bins, ax=axes[1, 2])
-axes[1, 2].set_xlabel('B-dim1')
-axes[1, 2].grid(True)
-
-# --- Single legend for the whole figure ---
-handles, labels = axes[0, 0].get_legend_handles_labels()
-fig.legend(handles, labels, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.02))
-
-plt.savefig('/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/global_hist.png', dpi=150, bbox_inches='tight')
-plt.close()
+plot_global_histograms(
+    dfs=dataframes,
+    title='Global Histograms',
+    save_path=base_path + 'global_hist.png',
+    color_homo=color_homo,
+    color_hetero=color_hetero,
+    label_homo=label_homo,
+    label_hetero=label_hetero
+)
 
 
 ## Plot a grid of histograms for a subset of K values (every 100th)
-def plot_K_histograms(df, title, save_path, color_homo, color_hetero, label_homo, label_hetero, n_bins=30, step=100, ncols=5):
-    """
-    Plots a grid of histograms for each sampled K value in the dataframe.
-
-    Parameters
-    ----------
-    df          : dataframe with columns 'K', 'clusters_homo', 'clusters_hetero'
-    title       : figure title
-    save_path   : full path to save the figure (e.g. '.../my_plot.png')
-    step        : spacing between sampled K values (default: every 100th)
-    ncols       : number of columns in the grid (default: 5)
-    """
+def plot_K_histograms(df, title, save_path, color_homo, color_hetero, label_homo, label_hetero, n_bins=30, step=100, ncols=4):
     k_values = sorted(df['K'].unique())[::step]
-    n = len(k_values)
-    nrows = -(-n // ncols)
-
+    nrows = -(-(len(k_values)) // ncols)
     fig, axes = plt.subplots(nrows=nrows, ncols=ncols, figsize=(20, nrows * 3))
     axes_flat = axes.flatten()
 
@@ -151,50 +126,36 @@ for name, df in dataframes.items():
 
 
 ## Data visualization: K vs clusters
-fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
+def plot_Kvsclusters(dfs, title, save_path, color_homo, color_hetero, label_homo, label_hetero):
+    fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
+    axes_flat = axes.flatten()
 
-# --- Row 0 ---
-sns.scatterplot(data=comb_K_X_dim0, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=axes[0, 0])
-sns.scatterplot(data=comb_K_X_dim0, x='K', y='clusters_hetero', color=color_hetero, alpha=1, s=15, label=label_hetero, ax=axes[0, 0])
-axes[0, 0].set_xlabel('X-dim0')
-axes[0, 0].grid(True)
+    for ax, (name, df) in zip(axes_flat, dfs.items()):
+        sns.scatterplot(data=df, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=ax)
+        sns.scatterplot(data=df, x='K', y='clusters_hetero', color=color_hetero, alpha=1, s=15, label=label_hetero, ax=ax)
+        ax.set_xlabel(name)
+        ax.grid(True)
 
-sns.scatterplot(data=comb_K_A_dim0, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=axes[0, 1])
-sns.scatterplot(data=comb_K_A_dim0, x='K', y='clusters_hetero', color=color_hetero, alpha=1, s=15, label=label_hetero, ax=axes[0, 1])
-axes[0, 1].set_xlabel('A-dim0')
-axes[0, 1].grid(True)
+    handles, labels = axes_flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.02))
+    fig.suptitle(title)
 
-sns.scatterplot(data=comb_K_B_dim0, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=axes[0, 2])
-sns.scatterplot(data=comb_K_B_dim0, x='K', y='clusters_hetero', color=color_hetero, alpha=1, s=15, label=label_hetero, ax=axes[0, 2])
-axes[0, 2].set_xlabel('B-dim0')
-axes[0, 2].grid(True)
+    for ax in axes.flat:
+        ax.get_legend().remove()
 
-# --- Row 1 ---
-sns.scatterplot(data=comb_K_X_dim1, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=axes[1, 0])
-sns.scatterplot(data=comb_K_X_dim1, x='K', y='clusters_hetero', color=color_hetero, alpha=1, s=15, label=label_hetero, ax=axes[1, 0])
-axes[1, 0].set_xlabel('X-dim1')
-axes[1, 0].grid(True)
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+    print(f'Saved: {save_path}')
 
-sns.scatterplot(data=comb_K_A_dim1, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=axes[1, 1])
-sns.scatterplot(data=comb_K_A_dim1, x='K', y='clusters_hetero', color=color_hetero, alpha=1, s=15, label=label_hetero, ax=axes[1, 1])
-axes[1, 1].set_xlabel('A-dim1')
-axes[1, 1].grid(True)
-
-sns.scatterplot(data=comb_K_B_dim1, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=axes[1, 2])
-sns.scatterplot(data=comb_K_B_dim1, x='K', y='clusters_hetero', color=color_hetero, alpha=1, s=15, label=label_hetero, ax=axes[1, 2])
-axes[1, 2].set_xlabel('B-dim1')
-axes[1, 2].grid(True)
-
-# --- Single legend for the whole figure ---
-handles, labels = axes[0, 0].get_legend_handles_labels()
-fig.legend(handles, labels, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.02))
-
-# --- Remove individual legends seaborn adds automatically ---
-for ax in axes.flat:
-    ax.get_legend().remove()
-
-plt.savefig('/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/global_scatter.png', dpi=150, bbox_inches='tight')
-plt.close()
+plot_Kvsclusters(
+    dfs=dataframes,
+    title='Global K vs clusters',
+    save_path=base_path + 'global_scatter.png',
+    color_homo=color_homo,
+    color_hetero=color_hetero,
+    label_homo=label_homo,
+    label_hetero=label_hetero
+)
 
 
 ## Mann Whitney tests
@@ -227,10 +188,49 @@ def mannwhitney_per_K(df, name):
 
     return pd.DataFrame(results)
 
-all_results = []
+alldfs_results = []
 for name, df in dataframes.items():
-    result_df = mannwhitney_per_K(df, name)
-    all_results.append(result_df)
+    result = mannwhitney_per_K(df, name)
+    alldfs_results.append(result)
 
-mw_results_combined_K = pd.concat(all_results, ignore_index=True)
+mw_results_combined_K = pd.concat(alldfs_results, ignore_index=True)
 mw_results_combined_K.to_csv(base_path + 'mw_combined_K.csv')
+
+
+# Plot Mann Whitney p-values
+mw_combK_Xdim0 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'X-dim0']
+mw_combK_Xdim1 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'X-dim1']
+mw_combK_Adim0 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'A-dim0']
+mw_combK_Adim1 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'A-dim1']
+mw_combK_Bdim0 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'B-dim0']
+mw_combK_Bdim1 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'B-dim1']
+
+pvals_dfs = {
+    'X-dim0': mw_combK_Xdim0,
+    'X-dim1': mw_combK_Xdim1,
+    'A-dim0': mw_combK_Adim0,
+    'A-dim1': mw_combK_Adim1,
+    'B-dim0': mw_combK_Bdim0,
+    'B-dim1': mw_combK_Bdim1
+}
+
+def plot_pvals(dfs):
+    for name, df in dfs.items():
+        fig, ax = plt.subplots(figsize=(8, 6))
+        sns.scatterplot(data=df, x='K', y='p_value', alpha=1, s=15, ax=ax)
+        plt.title(name, fontsize=14, fontweight="bold")
+        ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
+        ax.xaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
+        ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
+        for i, label in enumerate(ax.xaxis.get_ticklabels()):
+            if i % 50 != 0: 
+                label.set_visible(False)
+        for i, label in enumerate(ax.yaxis.get_ticklabels()):
+            if i % 10 != 0: 
+                label.set_visible(False)
+        plt.savefig(base_path + f'pval_{name}.png', dpi=150, bbox_inches='tight')
+        plt.close()
+        print(f'Saved: pval_{name}.png')
+
+plot_pvals(dfs = pvals_dfs)

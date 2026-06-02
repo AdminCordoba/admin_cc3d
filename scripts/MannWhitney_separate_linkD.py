@@ -4,17 +4,21 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import mannwhitneyu
-import numpy as np
+import matplotlib.ticker as ticker
 
-#### Evaluation of morphogenetic potential ####
-## Mann Whitney test for Overall morphospaces comparison - Separate-linkageD dataset ##
-sep_linkD_X_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/X-dim0.csv')
-sep_linkD_X_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/X-dim1.csv')
-sep_linkD_A_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/A-dim0.csv')
-sep_linkD_A_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/A-dim1.csv')
-sep_linkD_B_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/B-dim0.csv')
-sep_linkD_B_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/B-dim1.csv')
-dfs = {
+
+#######################################################
+######## Evaluation of morphogenetic potential ########
+#######################################################
+
+#### Mann Whitney test for Overall morphospaces comparison - Separate-linkageD dataset ####
+sep_linkD_X_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/X-dim0_complete.csv')
+sep_linkD_X_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/X-dim1_complete.csv')
+sep_linkD_A_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/A-dim0_complete.csv')
+sep_linkD_A_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/A-dim1_complete.csv')
+sep_linkD_B_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/B-dim0_complete.csv')
+sep_linkD_B_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/B-dim1_complete.csv')
+dataframes = {
     'X-dim0': sep_linkD_X_dim0,
     'X-dim1': sep_linkD_X_dim1,
     'A-dim0': sep_linkD_A_dim0,
@@ -25,60 +29,39 @@ dfs = {
 
 ## Global histograms
 base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/separate_linkD/'
-fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
 my_palette = {
     'homo': 'dodgerblue',
     'hetero': 'limegreen'
 }
-n_bins = 30
 
-# --- Row 0 ---
-sns.histplot(data=sep_linkD_X_dim0, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=axes[0, 0])
-axes[0, 0].set_xlabel('X-dim0')
-axes[0, 0].grid(True)
+def plot_global_histograms(dfs, title, save_path, n_bins=30):
+    fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
+    axes_flat = axes.flatten()
 
-sns.histplot(data=sep_linkD_A_dim0, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=axes[0, 1])
-axes[0, 1].set_xlabel('A-dim0')
-axes[0, 1].grid(True)
+    for ax, (name, df) in zip(axes_flat, dfs.items()):
+        sns.histplot(data=df, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=ax)
+        ax.set_xlabel(name)
+        ax.grid(True)
 
-sns.histplot(data=sep_linkD_B_dim0, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=axes[0, 2])
-axes[0, 2].set_xlabel('B-dim0')
-axes[0, 2].grid(True)
+    handles, labels = axes_flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.02))
+    fig.suptitle(title)
 
-# --- Row 1 ---
-sns.histplot(data=sep_linkD_X_dim1, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=axes[1, 0])
-axes[0, 0].set_xlabel('X-dim1')
-axes[0, 0].grid(True)
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+    print(f'Saved: {save_path}')
 
-sns.histplot(data=sep_linkD_A_dim1, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=axes[1, 1])
-axes[0, 1].set_xlabel('A-dim1')
-axes[0, 1].grid(True)
-
-sns.histplot(data=sep_linkD_B_dim1, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=axes[1, 2])
-axes[0, 2].set_xlabel('B-dim1')
-axes[0, 2].grid(True)
-
-plt.savefig(base_path + 'global_hist.png', dpi=150, bbox_inches='tight')
-plt.close()
+plot_global_histograms(
+    dfs=dataframes,
+    title='Global Histograms',
+    save_path=base_path + 'global_hist.png'
+)
 
 
 ## Plot a grid of histograms for a subset of K values
-def plot_K_histograms(df, title, save_path, n_bins=30, step=300, ncols=5):
-    """
-    Plots a grid of histograms for each sampled K value in the dataframe.
-
-    Parameters
-    ----------
-    df          : dataframe with columns 'linkage_distance', 'clusters_homo', 'clusters_hetero'
-    title       : figure title
-    save_path   : full path to save the figure (e.g. '.../my_plot.png')
-    step        : spacing between sampled K values (default: every 100th)
-    ncols       : number of columns in the grid (default: 5)
-    """
+def plot_K_histograms(df, title, save_path, n_bins=30, step=300, ncols=4):
     k_values = sorted(df['linkage_distance'].unique())[::step]
-    n = len(k_values)
-    nrows = -(-n // ncols)
-
+    nrows = -(-(len(k_values)) // ncols)
     fig, axes = plt.subplots(nrows=nrows, ncols=ncols, figsize=(20, nrows * 3))
     axes_flat = axes.flatten()
 
@@ -103,49 +86,36 @@ def plot_K_histograms(df, title, save_path, n_bins=30, step=300, ncols=5):
     plt.close()
     print(f'Saved: {save_path}')
 
-for name, df in dfs.items():
+for name, df in dataframes.items():
     plot_K_histograms(df, name, base_path + f'hist_{name}.png')
 
 
 ## Data visualization: K vs clusters
-fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
+def plot_Kvsclusters(dfs, title, save_path):
+    fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
+    axes_flat = axes.flatten()
 
-# --- Row 0 ---
-sns.scatterplot(data=sep_linkD_X_dim0, x='linkage_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=axes[0, 0])
-axes[0, 0].set_xlabel('X-dim0')
-axes[0, 0].grid(True)
+    for ax, (name, df) in zip(axes_flat, dfs.items()):
+        sns.scatterplot(data=df, x='linkage_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=ax)
+        ax.set_xlabel(name)
+        ax.grid(True)
 
-sns.scatterplot(data=sep_linkD_A_dim0, x='linkage_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=axes[0, 1])
-axes[0, 1].set_xlabel('A-dim0')
-axes[0, 1].grid(True)
+    handles, labels = axes_flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.02))
+    fig.suptitle(title)
 
-sns.scatterplot(data=sep_linkD_B_dim0, x='linkage_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=axes[0, 2])
-axes[0, 2].set_xlabel('B-dim0')
-axes[0, 2].grid(True)
+    for ax in axes.flat:
+        ax.get_legend().remove()
 
-# --- Row 1 ---
-sns.scatterplot(data=sep_linkD_X_dim1, x='linkage_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=axes[1, 0])
-axes[1, 0].set_xlabel('X-dim1')
-axes[1, 0].grid(True)
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+    print(f'Saved: {save_path}')
 
-sns.scatterplot(data=sep_linkD_A_dim1, x='linkage_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=axes[1, 1])
-axes[1, 1].set_xlabel('A-dim1')
-axes[1, 1].grid(True)
-
-sns.scatterplot(data=sep_linkD_B_dim1, x='linkage_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=axes[1, 2])
-axes[1, 2].set_xlabel('B-dim1')
-axes[1, 2].grid(True)
-
-# --- Single legend for the whole figure ---
-handles, labels = axes[0, 0].get_legend_handles_labels()
-fig.legend(handles, labels, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.02))
-
-# --- Remove individual legends seaborn adds automatically ---
-for ax in axes.flat:
-    ax.get_legend().remove()
-
-plt.savefig('/home/adminc/Documents/admin_cc3d/Figures/stats/separate_linkD/global_scatter.png', dpi=150, bbox_inches='tight')
-plt.close()
+plot_Kvsclusters(
+    dfs=dataframes,
+    title='Global K vs clusters',
+    save_path=base_path + 'global_scatter.png'
+)
 
 
 ## Mann Whitney tests
@@ -160,10 +130,10 @@ def mannwhitney_per_K(df, name):
     name : label for this dataframe (used in the output)
     """
     results = []
-    k_values = sorted(df['linkage_distance'].unique())
+    distances = sorted(df['linkage_distance'].unique())
 
-    for k in k_values:
-        subset = df[df['linkage_distance'] == k]
+    for d in distances:
+        subset = df[df['linkage_distance'] == d]
 
         homo = subset[subset['case'] == 'homo']['clusters']
         hetero = subset[subset['case'] == 'hetero']['clusters']
@@ -172,17 +142,56 @@ def mannwhitney_per_K(df, name):
         
         results.append({
             'dataset': name,
-            'linkage_distance':       k,
-            'U_stat':  stat,
+            'linkage_distance': d,
+            'U_stat': stat,
             'p_value': p_value
         })
 
     return pd.DataFrame(results)
 
-all_results = []
-for name, df in dfs.items():
-    result_df = mannwhitney_per_K(df, name)
-    all_results.append(result_df)
+alldfs_results = []
+for name, df in dataframes.items():
+    result = mannwhitney_per_K(df, name)
+    alldfs_results.append(result)
 
-mw_results_separate_linkD = pd.concat(all_results, ignore_index=True)
+mw_results_separate_linkD = pd.concat(alldfs_results, ignore_index=True)
 mw_results_separate_linkD.to_csv(base_path + 'mw_separate_linkD.csv')
+
+
+# Plot Mann Whitney p-values
+mw_seplinkD_Xdim0 = mw_results_separate_linkD[mw_results_separate_linkD['dataset'] == 'X-dim0']
+mw_seplinkD_Xdim1 = mw_results_separate_linkD[mw_results_separate_linkD['dataset'] == 'X-dim1']
+mw_seplinkD_Adim0 = mw_results_separate_linkD[mw_results_separate_linkD['dataset'] == 'A-dim0']
+mw_seplinkD_Adim1 = mw_results_separate_linkD[mw_results_separate_linkD['dataset'] == 'A-dim1']
+mw_seplinkD_Bdim0 = mw_results_separate_linkD[mw_results_separate_linkD['dataset'] == 'B-dim0']
+mw_seplinkD_Bdim1 = mw_results_separate_linkD[mw_results_separate_linkD['dataset'] == 'B-dim1']
+
+pvals_dfs = {
+    'X-dim0': mw_seplinkD_Xdim0,
+    'X-dim1': mw_seplinkD_Xdim1,
+    'A-dim0': mw_seplinkD_Adim0,
+    'A-dim1': mw_seplinkD_Adim1,
+    'B-dim0': mw_seplinkD_Bdim0,
+    'B-dim1': mw_seplinkD_Bdim1
+}
+
+def plot_pvals(dfs):
+    for name, df in dfs.items():
+        fig, ax = plt.subplots(figsize=(8, 6))
+        sns.scatterplot(data=df, x='linkage_distance', y='p_value', alpha=1, s=15, ax=ax)
+        plt.title(name, fontsize=14, fontweight="bold")
+        ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
+        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
+        ax.xaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
+        ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
+        for i, label in enumerate(ax.xaxis.get_ticklabels()):
+            if i % 50 != 0: 
+                label.set_visible(False)
+        for i, label in enumerate(ax.yaxis.get_ticklabels()):
+            if i % 10 != 0: 
+                label.set_visible(False)
+        plt.savefig(base_path + f'pval_{name}.png', dpi=150, bbox_inches='tight')
+        plt.close()
+        print(f'Saved: pval_{name}.png')
+
+plot_pvals(dfs = pvals_dfs)

@@ -2,13 +2,13 @@ import pandas as pd
 import numpy as np
 
 ## Clean separate_linkD dataframes for statistical tests
-separate_linkD_global = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/separate_linkD_global.csv')
+separate_linkD_global = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/separate_linkD_global.csv')
 separate_linkD_global.columns = ['morphospace_id', 'case', 'dim', 'linkage', 'clusters', 'linkage_distance']
 separate_linkD_global['celltype'] = 'X'
 # print(separate_linkD_global.head())
 # print(separate_linkD_global.shape)
 
-separate_linkD_celltypes = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/separate_linkD_celltypes.csv')
+separate_linkD_celltypes = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/separate_linkD_celltypes.csv')
 separate_linkD_celltypes.columns = ['morphospace_id', 'case', 'dimension', 'linkage', 'clusters', 'linkage_distance']
 # print(separate_linkD_celltypes.shape)
 # print(separate_linkD_celltypes['dimension'].unique())
@@ -22,7 +22,7 @@ separate_linkD_celltypes.drop(columns=['dimension'], inplace=True)
 separate_linkD = pd.concat([separate_linkD_global, separate_linkD_celltypes], ignore_index=True)
 print(separate_linkD.head())
 print(separate_linkD.shape)
-separate_linkD.to_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/separate_linkD.csv', index=False)
+separate_linkD.to_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/separate_linkD.csv', index=False)
 
 # print(separate_linkD['celltype'].unique())
 # print(separate_linkD['dim'].unique())
@@ -49,11 +49,14 @@ dfs = {
     'B-dim1': sep_linkD_B_dim1,
 }
 
+base_path = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/'
+for name, df in dfs.items():
+    df.to_csv(base_path + f'{name}.csv', index=False)
+
+
 # Complete dataframes. Currently there is only 1 observation per distance, since linkage distances were different among all dendrograms.
 are_there_distance_dups = [df['linkage_distance'].duplicated().any() for df in dfs.values()]
 print(are_there_distance_dups)
-
-base_path = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_linkDistance/'
 
 def completedf (df, save_path):
     sorted_distances = sorted(df['linkage_distance'].unique())
@@ -75,6 +78,4 @@ def completedf (df, save_path):
     print(df_complete)
 
 for name, df in dfs.items():
-    completedf(df, base_path + f'{name}.csv')
-
-
+    completedf(df, base_path + f'{name}_complete.csv')
