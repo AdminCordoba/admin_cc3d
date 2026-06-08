@@ -65,7 +65,7 @@ base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/'
 
 def plot_global_histograms(dfs, title, save_path, color_homo, color_hetero, label_homo, label_hetero, n_bins=30):
     fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
-    axes_flat = axes.flatten()
+    axes_flat = axes.ravel('F')
 
     for ax, (name, df) in zip(axes_flat, dfs.items()):
         sns.histplot(data=df, x='clusters_homo', color=color_homo, label=label_homo, bins=n_bins, ax=ax)
@@ -128,7 +128,7 @@ for name, df in dataframes.items():
 ## Data visualization: K vs clusters
 def plot_Kvsclusters(dfs, title, save_path, color_homo, color_hetero, label_homo, label_hetero):
     fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
-    axes_flat = axes.flatten()
+    axes_flat = axes.ravel('F')
 
     for ax, (name, df) in zip(axes_flat, dfs.items()):
         sns.scatterplot(data=df, x='K', y='clusters_homo', color=color_homo, alpha=1, s=15, label=label_homo, ax=ax)

@@ -36,7 +36,7 @@ my_palette = {
 
 def plot_global_histograms(dfs, title, save_path, n_bins=30):
     fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
-    axes_flat = axes.flatten()
+    axes_flat = axes.ravel('F')
 
     for ax, (name, df) in zip(axes_flat, dfs.items()):
         sns.histplot(data=df, x='clusters', hue='case', bins=n_bins, multiple='dodge', palette=my_palette, ax=ax)
@@ -93,7 +93,7 @@ for name, df in dataframes.items():
 ## Data visualization: K vs clusters
 def plot_Kvsclusters(dfs, title, save_path):
     fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
-    axes_flat = axes.flatten()
+    axes_flat = axes.ravel('F')
 
     for ax, (name, df) in zip(axes_flat, dfs.items()):
         sns.scatterplot(data=df, x='normalized_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=ax)
