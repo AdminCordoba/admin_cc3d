@@ -6,11 +6,10 @@ import seaborn as sns
 from scipy.stats import mannwhitneyu
 import matplotlib.ticker as ticker
 
-
 #######################################################
 ######## Evaluation of morphogenetic potential ########
 #######################################################
-
+'''
 #### Mann Whitney test for Overall morphospaces comparison - Combined-K dataset ####
 combined_K = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/combined_K/combined_K.csv')
 print(combined_K.head())
@@ -195,7 +194,20 @@ for name, df in dataframes.items():
 
 mw_results_combined_K = pd.concat(alldfs_results, ignore_index=True)
 mw_results_combined_K.to_csv(base_path + 'mw_combined_K.csv')
+'''
+mw_results_combined_K = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/mw_combined_K.csv', index_col=0)
+print(mw_results_combined_K.head())
+base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/'
 
+def assign_category(p):
+    if p <= 0.01:
+        return '≤ 0.01'
+    elif p <= 0.05:
+        return '0.01 < p ≤ 0.05'
+    else:
+        return '> 0.05'
+
+mw_results_combined_K['significance'] = mw_results_combined_K['p_value'].apply(assign_category)
 
 # Plot Mann Whitney p-values
 mw_combK_Xdim0 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'X-dim0']
@@ -214,21 +226,35 @@ pvals_dfs = {
     'B-dim1': mw_combK_Bdim1
 }
 
+pval_palette = {
+    '≤ 0.01':          'red',
+    '0.01 < p ≤ 0.05': 'orange',
+    '> 0.05':          'steelblue'
+}
+
 def plot_pvals(dfs):
     for name, df in dfs.items():
         fig, ax = plt.subplots(figsize=(8, 6))
-        sns.scatterplot(data=df, x='K', y='p_value', alpha=1, s=15, ax=ax)
+        sns.scatterplot(data=df, x='K', y='p_value',
+                        hue='significance', 
+                        hue_order=['≤ 0.01', '0.01 < p ≤ 0.05', '> 0.05'],
+                        palette=pval_palette,
+                        alpha=1, s=15, ax=ax)
+        ax.set_yscale('log')
+        ax.axhline(y=0.05, color='orange', linestyle='--', linewidth=1)
+        ax.axhline(y=0.01, color='red',    linestyle='--', linewidth=1)
+        #ax.legend()
         plt.title(name, fontsize=14, fontweight="bold")
         ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
-        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
+        # ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
         ax.xaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
-        ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
+        # ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
         for i, label in enumerate(ax.xaxis.get_ticklabels()):
             if i % 50 != 0: 
                 label.set_visible(False)
-        for i, label in enumerate(ax.yaxis.get_ticklabels()):
-            if i % 10 != 0: 
-                label.set_visible(False)
+        # for i, label in enumerate(ax.yaxis.get_ticklabels()):
+        #     if i % 10 != 0: 
+        #         label.set_visible(False)
         plt.savefig(base_path + f'pval_{name}.png', dpi=150, bbox_inches='tight')
         plt.close()
         print(f'Saved: pval_{name}.png')

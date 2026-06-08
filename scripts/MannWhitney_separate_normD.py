@@ -33,7 +33,7 @@ my_palette = {
     'homo': 'dodgerblue',
     'hetero': 'limegreen'
 }
-
+'''
 def plot_global_histograms(dfs, title, save_path, n_bins=30):
     fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(15, 10))
     axes_flat = axes.ravel('F')
@@ -88,7 +88,7 @@ def plot_K_histograms(df, title, save_path, n_bins=30, step=300, ncols=4):
 
 for name, df in dataframes.items():
     plot_K_histograms(df, name, base_path + f'hist_{name}.png')
-
+'''
 
 ## Data visualization: K vs clusters
 def plot_Kvsclusters(dfs, title, save_path):
@@ -97,6 +97,7 @@ def plot_Kvsclusters(dfs, title, save_path):
 
     for ax, (name, df) in zip(axes_flat, dfs.items()):
         sns.scatterplot(data=df, x='normalized_distance', y='clusters', hue='case', palette=my_palette, alpha=1, s=15, ax=ax)
+        ax.set_yscale('log')
         ax.set_xlabel(name)
         ax.grid(True)
 
@@ -114,10 +115,10 @@ def plot_Kvsclusters(dfs, title, save_path):
 plot_Kvsclusters(
     dfs=dataframes,
     title='Global K vs clusters',
-    save_path=base_path + 'global_scatter.png'
+    save_path=base_path + 'global_scatter_log.png'
 )
 
-
+'''
 ## Mann Whitney tests
 def mannwhitney_per_K(df, name):
     """
@@ -156,7 +157,19 @@ for name, df in dataframes.items():
 
 mw_results_separate_normD = pd.concat(alldfs_results, ignore_index=True)
 mw_results_separate_normD.to_csv(base_path + 'mw_separate_normD.csv')
+'''
+mw_results_separate_normD = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/separate_normD/mw_separate_normD.csv', index_col=0)
+print(mw_results_separate_normD.head())
 
+def assign_category(p):
+    if p <= 0.01:
+        return '≤ 0.01'
+    elif p <= 0.05:
+        return '0.01 < p ≤ 0.05'
+    else:
+        return '> 0.05'
+
+mw_results_separate_normD['significance'] = mw_results_separate_normD['p_value'].apply(assign_category)
 
 # Plot Mann Whitney p-values
 mw_sepnormD_Xdim0 = mw_results_separate_normD[mw_results_separate_normD['dataset'] == 'X-dim0']
@@ -175,22 +188,36 @@ pvals_dfs = {
     'B-dim1': mw_sepnormD_Bdim1
 }
 
+pval_palette = {
+    '≤ 0.01':          'red',
+    '0.01 < p ≤ 0.05': 'orange',
+    '> 0.05':          'steelblue'
+}
+
 def plot_pvals(dfs):
     for name, df in dfs.items():
         fig, ax = plt.subplots(figsize=(8, 6))
-        sns.scatterplot(data=df, x='normalized_distance', y='p_value', alpha=1, s=15, ax=ax)
+        sns.scatterplot(data=df, x='normalized_distance', y='p_value', 
+                        hue='significance', 
+                        hue_order=['≤ 0.01', '0.01 < p ≤ 0.05', '> 0.05'],
+                        palette=pval_palette,
+                        alpha=1, s=15, ax=ax)
+        ax.set_yscale('log')
+        ax.axhline(y=0.05, color='orange', linestyle='--', linewidth=1)
+        ax.axhline(y=0.01, color='red',    linestyle='--', linewidth=1)
+        #ax.legend()
         plt.title(name, fontsize=14, fontweight="bold")
         ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
-        ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
+        # ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
         ax.xaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
-        ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
+        # ax.yaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
         for i, label in enumerate(ax.xaxis.get_ticklabels()):
             if i % 50 != 0: 
                 label.set_visible(False)
-        for i, label in enumerate(ax.yaxis.get_ticklabels()):
-            if i % 10 != 0: 
-                label.set_visible(False)
-        plt.savefig(base_path + f'pval_{name}.png', dpi=150, bbox_inches='tight')
+        # for i, label in enumerate(ax.yaxis.get_ticklabels()):
+        #     if i % 10 != 0: 
+        #         label.set_visible(False)
+        plt.savefig(base_path + f'pval_log_{name}.png', dpi=150, bbox_inches='tight')
         plt.close()
         print(f'Saved: pval_{name}.png')
 
