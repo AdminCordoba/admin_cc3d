@@ -51,6 +51,10 @@ for subfolder in os.listdir(BASE_PATH):
 
 # --- Combine everything ---
 df_all = pd.concat(all_dfs, ignore_index=True)
+df_all['sim1'] = df_all['sim1'].str.replace('_30500_centroides.csv', '', regex=False)
+df_all['sim2'] = df_all['sim2'].str.replace('_30500_centroides.csv', '', regex=False)
+
+df_all.drop_duplicates(inplace = True)
 df_all.to_csv(BASE_PATH + '/matrix_distances.csv', index=False)
 
 print(f"\nFinal dataframe shape: {df_all.shape}")
