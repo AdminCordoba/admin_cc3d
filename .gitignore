@@ -16,3 +16,4 @@ Output/**/*.csv
 Output/evol_test/evoltest_pixellevelinf.csv
 Output/evol_test/evoltest_centroids.csv
 WhatsApp
+Output/**/*.tar.gz
