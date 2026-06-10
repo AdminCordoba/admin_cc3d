@@ -48,7 +48,6 @@ for subfolder in os.listdir(BASE_PATH):
     df_h0 = df_h0.where(mask)
     df_h0.reset_index(drop=False, inplace=True)
     df_h0.rename(columns={'index': 'sim1'}, inplace=True)
-    
     df_h0 = df_h0.melt(id_vars=['sim1'], var_name='sim2', value_name='h0_distance')
     df_h0.dropna(inplace=True)
 
@@ -90,6 +89,9 @@ def get_comparison(row):
 
 df_all['comparison'] = df_all.apply(get_comparison, axis=1)
 
+df_all.to_csv(BASE_PATH + '/matrix_distances.csv', index=False)
+
+'''
 print((df_all['adh_comb'] == '50_25_1').sum())
 print(len(df_all.iloc[(df_all['adh_comb'] == '50_25_1'),]))
 print(df_all.loc[df_all['adh_comb'] == '50_25_1', 'sim1'].nunique())
@@ -101,13 +103,7 @@ print(df_all.loc[(df_all['adh_comb'] == '50_25_1') & (df_all['comparison'] == 'h
 print(df_all.loc[(df_all['adh_comb'] == '50_25_1') & (df_all['comparison'] == 'homo-hetero'), 'sim1'].nunique())
 print(df_all.loc[(df_all['adh_comb'] == '50_25_1') & (df_all['comparison'] == 'homo-hetero'), 'sim2'].nunique())
 
-
-'''
-print(df_all.columns)
 sim1sim2 = df_all.loc[(df_all['adh_comb'] == '50_50_50') & (df_all['comparison'] == 'homo-hetero'), ['sim1', 'sim2', 'h0_distance']].drop_duplicates()
 # Converts the dataframe to a full text layout and opens an interactive terminal viewer
 pydoc.pager(sim1sim2.to_string())
-
-df_all.to_csv(BASE_PATH + '/matrix_distances.csv', index=False)
 '''
-
