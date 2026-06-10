@@ -10,7 +10,9 @@ import seaborn as sns
 #### Statistical test for same_mean matrix distances ####
 
 distances_df = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/rips/matrix_distances.csv')
-print(distances_df.head())
+print(distances_df.shape)
+
+'''
 print(distances_df.shape)
 print(distances_df['adh_comb'].unique())
 print(distances_df['sim1'].unique())
@@ -18,25 +20,6 @@ print(distances_df['sim2'].unique())
 print(distances_df['h0_distance'].dtype)
 print(distances_df['h1_distance'].dtype)
 print(distances_df.isna().any().any())
-
-def get_type(val):
-    parts = val.split('_')
-    return 'float' if all('.' in p for p in parts) else 'int'
-
-def get_comparison(row):
-    t1 = get_type(row['sim1'])
-    t2 = get_type(row['sim2'])
-    if t1 == 'float' and t2 == 'float':
-        return 'hetero-hetero'
-    elif t1 == 'int' and t2 == 'int':
-        return 'homo-homo'
-    else:
-        return 'homo-hetero'
-
-distances_df['comparison'] = distances_df.apply(get_comparison, axis=1)
-print(distances_df.head())
-distances_df.to_csv('/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/rips/matrix_distances.csv', index=False)
-
 
 ## Histograms
 base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/samemean_distances/'
@@ -74,3 +57,4 @@ plt.suptitle('h0 and h1 distances', fontsize=16, y=1.01)
 plt.tight_layout()
 plt.savefig(base_path + 'histograms.png', bbox_inches='tight')
 plt.close()
+'''
