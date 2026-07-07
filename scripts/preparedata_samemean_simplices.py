@@ -45,14 +45,14 @@ print(f"\nFinal dataframe shape: {samemean_topological.shape}")
 '''
 
 samemean_topological = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/resultados_topologicos_same_mean/simplices.csv')
-# print(samemean_topological.head(10))
+print(samemean_topological.head(10))
 # print(samemean_topological['adh_comb'].unique())
 # print(samemean_topological.groupby(['adh_comb', 'morphospace_type'])['sim_id'].nunique())
 # print(samemean_topological.value_counts(['adh_comb', 'morphospace_type']))
 # print(samemean_topological.groupby(['adh_comb', 'morphospace_type'])['radius'].unique())
 radii = pd. DataFrame(samemean_topological.groupby(['adh_comb', 'morphospace_type'])['radius'].unique())
 radii.reset_index(level=['adh_comb', 'morphospace_type'], inplace=True)
-
+print(radii)
 # comparison = radii.pivot(index='adh_comb', columns='morphospace_type', values='radius')
 # hetero_tuples = comparison['hetero'].apply(tuple)
 # homo_tuples = comparison['homo'].apply(tuple)
@@ -63,9 +63,9 @@ flat_radii = np.array(np.concatenate(radii['radius']), dtype=float)
 # sns.histplot(flat_radii, bins=60)
 # plt.savefig('/home/adminc/Documents/admin_cc3d/Figures/stats/samemean_topo/radii_hist.png')
 
-# print(pd.Series(flat_radii).value_counts())
+print(pd.Series(flat_radii).value_counts())
 top_vals = Counter(flat_radii).most_common(6)
-print(top_vals)
+# print(top_vals)
 
 
 samemean_topo_bd = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/birth_death.csv')
@@ -111,6 +111,7 @@ for i, v in enumerate(top_vals):
     smtopobd = smtopobd.groupby(
         ['adh_comb', 'morphospace_type', 'sim_name', 'celltype', 'dimension']
     ).size().reset_index().rename(columns={0: 'Betti'})
+    print(smtopobd)
 
     # Save the dataframe
     smtopobd.to_csv(f'/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/bd_r{i}.csv')
