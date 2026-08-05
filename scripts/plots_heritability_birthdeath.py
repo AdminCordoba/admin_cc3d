@@ -49,7 +49,6 @@ for r in radii:
     sh.append(merged.shape[0])
 
 bettifrombd_df = pd.concat(l, ignore_index=True)
-bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv", index=False)
 print(bettifrombd_df.head())
 print(bettifrombd_df.shape)
 print(sh)
@@ -57,6 +56,17 @@ print(sum(sh))
 
 print(bettifrombd_df.groupby(['adh_comb', 'morphospace_type', 'cohort', 'radius'])['sim_id'].nunique().eq(300).all())
 print(bettifrombd_df.groupby(['adh_comb', 'morphospace_type', 'cohort', 'radius', 'celltype', 'dimension']).size().eq(100).all())
+
+bettifrombd_df = bettifrombd_df.pivot(
+    index=['adh_comb', 'morphospace_type', 'cohort', 'sim_id', 'celltype', 'radius'],
+    columns='dimension',
+    values='Betti'
+).reset_index()
+bettifrombd_df.columns.name = None
+bettifrombd_df = bettifrombd_df.rename(columns={0: 'Betti_0', 1: 'Betti_1'})
+
+print(bettifrombd_df.head())
+bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv", index=False)
 
 
 # 1 figure per adh_comb, x = X0, X1, A0, A1, B0, B1, y = distance, hue = homohomo, heterohetero, homohetero
@@ -380,6 +390,3 @@ print(bettifrombd_df.groupby(['adh_comb', 'morphospace_type', 'cohort', 'radius'
 #         print(f'Saved: radiivsBetti_boxplot_rank_{adh}.png')
 
 # plot_betti_boxplots()
-
-
-## P-vals plots ##
