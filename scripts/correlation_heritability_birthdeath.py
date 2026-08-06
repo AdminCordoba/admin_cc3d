@@ -179,7 +179,7 @@ def main():
 
     df = pd.read_csv(INPUT_CSV)
  
-    for adh_comb in sorted(df["adh_comb"].unique()[:1]):
+    for adh_comb in sorted(df["adh_comb"].unique()):
         outpath = plot_adh_comb(df, adh_comb, outdir)
         print(f"Saved {outpath}")
 
