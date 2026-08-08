@@ -3,6 +3,8 @@ pd.set_option('display.max_colwidth', None)
 pd.set_option('display.max_rows', None)
 import itertools
 from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")  # non-interactive backend; no display/Qt needed for saving PNGs
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -18,7 +20,9 @@ For each unique `adh_comb`, produces one figure with:
     at the row's radius, for that column's (morphospace_type, celltype).
     Since parental/f1 cohorts can have different numbers of sim_id replicates,
     all pairwise combinations (cartesian product) of parental x f1 sim values
-    are plotted. Betti_0 and Betti_1 are distinguished by hue.
+    are plotted. Betti_0 and Betti_1 are distinguished by hue. A small random
+    jitter is added to each point so that overlapping (identical) Betti
+    values can still be visually distinguished.
 """
 
 INPUT_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv"
@@ -41,6 +45,7 @@ PANEL_ORDER = [
 
 BETTI_COLS = ["Betti_0", "Betti_1"]
 BETTI_COLORS = {"Betti_0": "#1f77b4", "Betti_1": "#d62728"}
+BETTI_ZORDER = {"Betti_0": 3, "Betti_1": 2}
 
 POINT_SIZE = 8
 POINT_ALPHA = 0.5
@@ -49,6 +54,20 @@ DPI = 150
 
 PARENTAL_LABEL = "parental"
 F1_LABEL = "f1"
+
+# --- Jitter settings ---
+# Betti values are integers, so many points land exactly on top of each
+# other. JITTER_STD is the standard deviation (in data units) of the
+# Gaussian jitter added independently to x and y. JITTER_SEED keeps the
+# jitter reproducible across runs.
+JITTER_STD = 0.16
+JITTER_SEED = 0
+_rng = np.random.default_rng(JITTER_SEED)
+
+def add_jitter(values: np.ndarray, std: float = JITTER_STD) -> np.ndarray:
+    """Add Gaussian jitter to an array of values."""
+    values = np.asarray(values, dtype=float)
+    return values + _rng.normal(loc=0.0, scale=std, size=values.shape)
 
 def sample_radii(radii_values: np.ndarray, n: int) -> np.ndarray:
     """Uniformly sample n values (by rank) from the sorted unique radii."""
@@ -90,31 +109,28 @@ def plot_cell(ax, cell_df: pd.DataFrame, radius: float):
     parental = nearest_rows_at_radius(
         cell_df[cell_df["cohort"] == PARENTAL_LABEL], radius
     )
-    # print(parental.head(100))
-    # print(len(parental))
     f1 = nearest_rows_at_radius(cell_df[cell_df["cohort"] == F1_LABEL], radius)
-    # print(f1.head())
-    # print(len(f1))
 
     for betti_col in BETTI_COLS:
         if parental.empty or f1.empty:
             continue
-        # for pair in itertools.product(parental[betti_col], f1[betti_col]):
-        #     print(pair)
-        # breakpoint()
 
         x_vals, y_vals = zip(
             *itertools.product(parental[betti_col], f1[betti_col])
         )
 
+        x_jittered = add_jitter(x_vals)
+        y_jittered = add_jitter(y_vals)
+
         ax.scatter(
-            x_vals,
-            y_vals,
+            x_jittered,
+            y_jittered,
             s=POINT_SIZE,
             alpha=POINT_ALPHA,
             color=BETTI_COLORS[betti_col],
             label=betti_col,
             linewidths=0,
+            zorder=BETTI_ZORDER[betti_col]
         )
 
     ax.tick_params(labelsize=5)
@@ -185,4 +201,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
