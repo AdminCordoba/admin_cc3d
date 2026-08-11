@@ -8,10 +8,10 @@ from explicit_cycles_annealing import TempAnnealingSteppable, num_cells
 from cc3d.CompuCellSetup.CC3DCaller import CC3DSimService
 from tqdm.auto import trange
 import pandas as pd
-from gamma_singleSim_50 import hetero_adh_df
+from gamma import hetero_adh_df
 
 os.chdir("/home/adminc/Documents/admin_cc3d/scripts")
-output_dir = "/home/adminc/Documents/admin_cc3d/Output/dummy_for_tests/heritability_500/hetero"
+output_dir = "/home/adminc/Documents/admin_cc3d/Output/same_mean_test/5x5x5"
 sims = []
 sims_order = []
 
@@ -26,7 +26,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
     # temperature.
     global sim_index
-    dim_x = dim_y = 256
+    dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
         PottsCore(dim_x=dim_x,
@@ -99,7 +99,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # Cell Distribution Initialization #
     ####################################
     # Initialize cells over the entire domain.
-    init_specs = PIFInitializer(pif_name='checkerboard_2alleles_500.pif')
+    init_specs = PIFInitializer(pif_name='checkerboard_2alleles.pif')
     specs.append(init_specs)
 
     #####################
@@ -135,7 +135,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 # if __name__ == '__main__':
-#     for m in trange(25, desc=' Overall batch progess'):
+#     for m in trange(len(hetero_adh_df), desc=' Overall batch progess'):
 #         for n in trange(100, desc=' Single sim batch progress'):
 #             main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
 #              hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
@@ -151,16 +151,15 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
 # finish_cells_df.to_csv('hetero_finish_cells_heritability.csv', index=False)
 
 if __name__ == '__main__':
-    for n in trange(100, desc=' Single sim batch progress'):
-        main(hetero_adh_df.iloc[0, 0], hetero_adh_df.iloc[0, 1], hetero_adh_df.iloc[0, 2],
-            hetero_adh_df.iloc[0, 3], hetero_adh_df.iloc[0, 4], hetero_adh_df.iloc[0, 5],
-            hetero_adh_df.iloc[0, 6], hetero_adh_df.iloc[0, 7], hetero_adh_df.iloc[0, 8], 
-            hetero_adh_df.iloc[0, 9])
-        sims.append(hetero_adh_df.iloc[0])
-        sims_order.append(n)
+    for m in trange(len(hetero_adh_df), desc=' Overall batch progess'):
+        main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
+            hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
+            hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
+            hetero_adh_df.iloc[m, 9])
+        sims.append(hetero_adh_df.iloc[m])
         sim_index += 1
-    sim_index = 1
+print(sim_index)
 
-finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
+finish_cells = {'Sim_name':sims, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('heritability_500_hetero_finish_cells.csv', index=False)
+finish_cells_df.to_csv('samemean_5x5x5_hetero_finish_cells.csv', index=False)

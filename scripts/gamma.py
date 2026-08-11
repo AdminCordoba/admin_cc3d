@@ -1,7 +1,7 @@
 # import math
 from scipy.stats import gamma
 import numpy as np
-from adhvalues import random_combs
+from adhvalues import combs
 import pandas as pd
 from hetero_names import sorted_js
 
@@ -49,13 +49,13 @@ stats_check = []
 
 # Get means from adhvalues script, draw values from distribution, store them and store their stats to
 # compare with desired means and stds
-for n in range(len(random_combs)):
+for n in range(len(combs)):
     for o in range(100):
         sublist =[]
         stats = []
 
         # jaa
-        media = random_combs[n][0]
+        media = combs[n][0]
         tetha = variance/media
         alpha = (media**2)/variance
         num_samples = 3
@@ -69,7 +69,7 @@ for n in range(len(random_combs)):
         sublist.append(random_values_array)
 
         #jab
-        media = random_combs[n][1]
+        media = combs[n][1]
         tetha = variance/media
         alpha = (media**2)/variance
         num_samples = 4
@@ -83,7 +83,7 @@ for n in range(len(random_combs)):
         sublist.append(random_values_array)
         
         #jbb
-        media = random_combs[n][2]
+        media = combs[n][2]
         tetha = variance/media
         alpha = (media**2)/variance
         num_samples = 3
@@ -107,6 +107,7 @@ abs = pd.DataFrame(flattened.iloc[:, 1].tolist(), columns = sorted_js[3:7])
 bbs = pd.DataFrame(flattened.iloc[:, 2].tolist(), columns = sorted_js[7:10])
 hetero_adh_df = pd.concat([aas, abs, bbs], axis = 1)
 print(hetero_adh_df)
+print(len(hetero_adh_df))
 hetero_adh_df.to_csv('samemean_hetero_adh_df', index=False)
 
 flattened_stats = pd.DataFrame([row for row in stats_check])

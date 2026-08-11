@@ -25,8 +25,8 @@ For each unique `adh_comb`, produces one figure with:
     values can still be visually distinguished.
 """
 
-INPUT_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv"
-OUTDIR = "/home/adminc/Documents/admin_cc3d/Figures/stats/6_heritability_topo_bd/cohort_analysis/"
+INPUT_CSV = "/home/adminc/Documents/admin_cc3d/Output/dummy_for_tests/tda_heritability_500/bettifrombd.csv"
+OUTDIR = "/home/adminc/Documents/admin_cc3d/Figures/stats/dummy_heritability_500/"
 
 N_RADII_SAMPLE = 20
 SELECTED_RADII = np.linspace(1, 20, 20)

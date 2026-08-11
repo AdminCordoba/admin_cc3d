@@ -10,7 +10,7 @@ from pathlib import Path
 from matplotlib.ticker import MaxNLocator
 
 
-heritability_bd = pd.read_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/heritability_birthdeath.csv")
+heritability_bd = pd.read_csv("/home/adminc/Documents/admin_cc3d/Output/dummy_for_tests/tda_heritability_500/heritability_birthsdeaths_500.csv")
 print(heritability_bd.head())
 print(heritability_bd.shape)
 # print(heritability_bd['adh_comb'].unique())
@@ -54,8 +54,8 @@ print(bettifrombd_df.shape)
 print(sh)
 print(sum(sh))
 
-print(bettifrombd_df.groupby(['adh_comb', 'morphospace_type', 'cohort', 'radius'])['sim_id'].nunique().eq(300).all())
-print(bettifrombd_df.groupby(['adh_comb', 'morphospace_type', 'cohort', 'radius', 'celltype', 'dimension']).size().eq(100).all())
+# print(bettifrombd_df.groupby(['adh_comb', 'morphospace_type', 'cohort', 'radius'])['sim_id'].nunique().eq(300).all())
+# print(bettifrombd_df.groupby(['adh_comb', 'morphospace_type', 'cohort', 'radius', 'celltype', 'dimension']).size().eq(100).all())
 
 # Keep a long-format copy (has 'dimension' and 'Betti' columns) for plotting,
 # since the pivot below collapses 'dimension' into Betti_0/Betti_1 columns
@@ -71,12 +71,13 @@ bettifrombd_df.columns.name = None
 bettifrombd_df = bettifrombd_df.rename(columns={0: 'Betti_0', 1: 'Betti_1'})
 
 print(bettifrombd_df.head())
-bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv", index=False)
+# bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv", index=False)
+bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/dummy_for_tests/tda_heritability_500/bettifrombd.csv", index=False)
 
 
 # 1 figure per adh_comb, columns = X0, X1, A0, A1, B0, B1, rows = cohort
 # (parental on top, f1 on bottom), y = Betti, hue = homo/hetero
-base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/6_heritability_topo_bd/cohort_analysis/'
+base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/dummy_heritability_500/'
 my_palette = {'hetero': 'limegreen', 'homo': 'dodgerblue'}
 
 adh_categories = sorted(bettifrombd_long['adh_comb'].unique())
