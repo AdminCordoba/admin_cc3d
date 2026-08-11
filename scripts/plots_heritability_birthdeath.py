@@ -10,7 +10,7 @@ from pathlib import Path
 from matplotlib.ticker import MaxNLocator
 
 
-heritability_bd = pd.read_csv("/home/adminc/Documents/admin_cc3d/Output/dummy_for_tests/tda_heritability_500/heritability_birthsdeaths_500.csv")
+heritability_bd = pd.read_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/heritability_birthdeath.csv")
 print(heritability_bd.head())
 print(heritability_bd.shape)
 # print(heritability_bd['adh_comb'].unique())
@@ -71,13 +71,12 @@ bettifrombd_df.columns.name = None
 bettifrombd_df = bettifrombd_df.rename(columns={0: 'Betti_0', 1: 'Betti_1'})
 
 print(bettifrombd_df.head())
-# bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv", index=False)
-bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/dummy_for_tests/tda_heritability_500/bettifrombd.csv", index=False)
+bettifrombd_df.to_csv("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv", index=False)
 
 
 # 1 figure per adh_comb, columns = X0, X1, A0, A1, B0, B1, rows = cohort
 # (parental on top, f1 on bottom), y = Betti, hue = homo/hetero
-base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/dummy_heritability_500/'
+base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/6_heritability_topo_bd/cohort_analysis/'
 my_palette = {'hetero': 'limegreen', 'homo': 'dodgerblue'}
 
 adh_categories = sorted(bettifrombd_long['adh_comb'].unique())
