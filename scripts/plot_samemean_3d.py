@@ -38,7 +38,7 @@ plt.savefig('/home/adminc/Documents/admin_cc3d/Figures/stats/samemean_distances/
 '''
 
 
-mw_results_samemean_distances = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/samemean_distances/mw_results.csv')
+mw_results_samemean_distances = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/4_samemean_distances/mw_results.csv')
 adh_combs = ['1_1_100', '1_50_100', '1_50_50', '25_1_100', '25_25_100',
              '25_75_100', '50_25_1', '50_50_50', '50_75_1', '75_1_75']
 

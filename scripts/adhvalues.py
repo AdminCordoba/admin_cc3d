@@ -1,7 +1,6 @@
 ##################################################
 # Adhesion values for single allele per celltype #
 ##################################################
-from tqdm.auto import trange
 import numpy as np
 import pandas as pd
 

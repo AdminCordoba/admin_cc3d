@@ -8,8 +8,8 @@ from matplotlib.colors import ListedColormap
 # =============================================================================
 # CONFIGURATION — only edit these three lines
 # =============================================================================
-CSV_PATH  = '/home/adminc/Documents/admin_cc3d/Output/heritability_test/vis_check/vis_check_pixellevel.csv'
-FILE_NAME = 'sim_80.16_61.38_77.08_34.16_71.16_46.48_72.83_24.31_31.83_25.95_53_30500.vtk'   # exact file name to plot
+CSV_PATH  = '/home/adminc/Documents/admin_cc3d/Output/same_mean_test/5x5x5/vis_check/vis_check_pixellevel.csv'
+FILE_NAME = 'sim_0.0_0.0_0.0_42.49_97.35_42.58_44.63_29.25_24.86_44.33_1131_30500.vtk'   # exact file name to plot
 OUTPUT_DIR = os.path.dirname(CSV_PATH)    # plot saved next to the CSV
 # =============================================================================
 

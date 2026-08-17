@@ -7,7 +7,7 @@ import pandas as pd
 # =============================================================================
 # CONFIGURATION — only edit this line
 # =============================================================================
-VIS_CHECK_DIR = '/home/adminc/Documents/admin_cc3d/Output/heritability_test/vis_check'
+VIS_CHECK_DIR = '/home/adminc/Documents/admin_cc3d/Output/same_mean_test/5x5x5/vis_check'
 # =============================================================================
 
 
