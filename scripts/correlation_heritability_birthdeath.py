@@ -204,4 +204,93 @@ import numpy as np
 
 
 ## Spearman correlation of parental vs f1 Betti values
+"""
+Grouped Spearman correlation test: parental vs f1 cohorts (pooled pairing).
+
+For each (adh_comb, celltype, radius, morphospace_type) subset, this pairs
+EVERY parental replicate with EVERY f1 replicate (Cartesian product) and
+runs a Spearman correlation on the pooled set, for Betti_0 and Betti_1
+separately.
+
+Note: pooled pairs are not independent observations (each replicate is
+reused across multiple pairs), so the resulting p-value is anti-conservative.
+Treat rho as a descriptive summary; use a permutation test if you need a
+valid p-value.
+"""
+
+from itertools import product
+from scipy.stats import spearmanr
+
+INPUT_CSV = Path("/home/adminc/Documents/admin_cc3d/Output/tda_heritability/bettifrombd.csv")
+OUTPUT_CSV = Path("/home/adminc/Documents/admin_cc3d/Figures/stats/6_heritability_topo_bd/cohort_analysis/spearman_results.csv")
+
+GROUP_COLS = ["adh_comb", "celltype", "radius", "morphospace_type"]
+COHORT_COL = "cohort"
+PARENTAL_LABEL = "parental"
+F1_LABEL = "f1"
+SIM_ID_COL = "sim_id"
+METRICS = ["Betti_0", "Betti_1"]
+MIN_REPLICATES = 2  # each cohort needs at least this many replicates in a subset
+
+
+def load_data(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path)
+
+
+def cohort_values(df_subset: pd.DataFrame, metric: str):
+    """
+    Return (parental_values, f1_values) for one metric within a single
+    (adh_comb, celltype, radius, morphospace_type) subset.
+    """
+    parental = df_subset.loc[df_subset[COHORT_COL] == PARENTAL_LABEL, metric].to_numpy()
+    f1 = df_subset.loc[df_subset[COHORT_COL] == F1_LABEL, metric].to_numpy()
+    return parental, f1
+
+
+def pooled_pairs(parental, f1):
+    """
+    Cartesian product: pair every parental replicate with every f1
+    replicate. Returns (x_vals, y_vals) ready for spearmanr.
+    """
+    x_vals, y_vals = zip(*product(parental, f1))
+    return x_vals, y_vals
+
+
+def run_spearman_by_group(df: pd.DataFrame, metric: str) -> pd.DataFrame:
+    rows = []
+    for keys, subset in df.groupby(GROUP_COLS):
+        parental, f1 = cohort_values(subset, metric)
+
+        if len(parental) < MIN_REPLICATES or len(f1) < MIN_REPLICATES:
+            rows.append(
+                dict(zip(GROUP_COLS, keys), metric=metric, n_parental=len(parental),
+                     n_f1=len(f1), n_pairs=0, rho=None, pval=None, note="too_few_replicates")
+            )
+            continue
+
+        x_vals, y_vals = pooled_pairs(parental, f1)
+        rho, pval = spearmanr(x_vals, y_vals)
+        rows.append(
+            dict(zip(GROUP_COLS, keys), metric=metric, n_parental=len(parental),
+                 n_f1=len(f1), n_pairs=len(x_vals), rho=rho, pval=pval, note="ok")
+        )
+
+    return pd.DataFrame(rows)
+
+
+def main():
+    df = load_data(INPUT_CSV)
+
+    results = pd.concat(
+        [run_spearman_by_group(df, metric) for metric in METRICS],
+        ignore_index=True,
+    )
+
+    results.to_csv(OUTPUT_CSV, index=False)
+    print(f"Wrote {len(results)} rows to {OUTPUT_CSV}")
+    print(results.head(20))
+
+
+if __name__ == "__main__":
+    main()
 
