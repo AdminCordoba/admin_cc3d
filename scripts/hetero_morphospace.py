@@ -11,7 +11,7 @@ import pandas as pd
 from gamma import hetero_adh_df
 
 os.chdir("/home/adminc/Documents/admin_cc3d/scripts")
-output_dir = "/home/adminc/Documents/admin_cc3d/Output/same_mean_test/5x5x5"
+output_dir = "/home/adminc/Documents/admin_cc3d/Output/heritability_test/5x5x5"
 sims = []
 sims_order = []
 
@@ -134,32 +134,32 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     cc3d_sim.finish()
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
-# if __name__ == '__main__':
-#     for m in trange(len(hetero_adh_df), desc=' Overall batch progess'):
-#         for n in trange(100, desc=' Single sim batch progress'):
-#             main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
-#              hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
-#              hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
-#              hetero_adh_df.iloc[m, 9])
-#             sims.append(hetero_adh_df.iloc[m])
-#             sims_order.append(n)
-#             sim_index += 1
-#         sim_index = 1
-
-# finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
-# finish_cells_df = pd.DataFrame(finish_cells)
-# finish_cells_df.to_csv('hetero_finish_cells_heritability.csv', index=False)
-
 if __name__ == '__main__':
     for m in trange(len(hetero_adh_df), desc=' Overall batch progess'):
-        main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
-            hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
-            hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
-            hetero_adh_df.iloc[m, 9])
-        sims.append(hetero_adh_df.iloc[m])
-        sim_index += 1
-print(sim_index)
+        for n in trange(100, desc=' Single sim batch progress'):
+            main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
+             hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
+             hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
+             hetero_adh_df.iloc[m, 9])
+            sims.append(hetero_adh_df.iloc[m])
+            sims_order.append(n)
+            sim_index += 1
+        sim_index = 1
 
-finish_cells = {'Sim_name':sims, 'Num_finishing_cells': num_cells}
+finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('samemean_5x5x5_hetero_finish_cells.csv', index=False)
+finish_cells_df.to_csv('hetero_finish_cells_heritability_5x5x5.csv', index=False)
+
+# if __name__ == '__main__':
+#     for m in trange(len(hetero_adh_df), desc=' Overall batch progess'):
+#         main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
+#             hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
+#             hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
+#             hetero_adh_df.iloc[m, 9])
+#         sims.append(hetero_adh_df.iloc[m])
+#         sim_index += 1
+# print(sim_index)
+
+# finish_cells = {'Sim_name':sims, 'Num_finishing_cells': num_cells}
+# finish_cells_df = pd.DataFrame(finish_cells)
+# finish_cells_df.to_csv('samemean_5x5x5_hetero_finish_cells.csv', index=False)

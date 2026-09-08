@@ -50,7 +50,7 @@ stats_check = []
 # Get means from adhvalues script, draw values from distribution, store them and store their stats to
 # compare with desired means and stds
 for n in range(len(combs)):
-    for o in range(100):
+    for o in range(10):
         sublist =[]
         stats = []
 
@@ -108,7 +108,7 @@ bbs = pd.DataFrame(flattened.iloc[:, 2].tolist(), columns = sorted_js[7:10])
 hetero_adh_df = pd.concat([aas, abs, bbs], axis = 1)
 print(hetero_adh_df)
 print(len(hetero_adh_df))
-hetero_adh_df.to_csv('samemean_hetero_adh_df', index=False)
+hetero_adh_df.to_csv('heritability_5x5x5_hetero_adh_df', index=False)
 
 flattened_stats = pd.DataFrame([row for row in stats_check])
 aas_stats = pd.DataFrame(flattened_stats.iloc[:, 0].tolist(), columns = ['aa_provided_mean', 'aa_sample_mean',
@@ -119,7 +119,7 @@ bbs_stats = pd.DataFrame(flattened_stats.iloc[:, 2].tolist(), columns = ['bb_pro
                                                                          'bb_provided_std', 'bb_sample_std'])
 stats_check_df = pd.concat([aas_stats, abs_stats, bbs_stats], axis = 1)
 print(stats_check_df)
-stats_check_df.to_csv('samemean_stats_check_df', index=False)
+stats_check_df.to_csv('heritability_5x5x5_stats_check_df', index=False)
 
 # print(hetero_adh_df.iloc[0:10,:])
 # print(stats_check_df.iloc[0:10,:])

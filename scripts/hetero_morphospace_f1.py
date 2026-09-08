@@ -11,9 +11,9 @@ import pandas as pd
 import random
 
 os.chdir("/home/adminc/Documents/admin_cc3d/scripts")
-output_dir = "/home/adminc/Documents/admin_cc3d/Output/dummy_for_tests/heritability_500/hetero"
-hetero_adh_df = pd.read_csv('heteroAdh_singleSim_50.csv')
-checkeboard_csv = pd.read_csv('checkerboard_2alleles_500.csv', header = None)
+output_dir = "/home/adminc/Documents/admin_cc3d/Output/heritability_test/5x5x5"
+hetero_adh_df = pd.read_csv('heritability_5x5x5_hetero_adh_df.csv')
+checkeboard_csv = pd.read_csv('checkerboard_2alleles.csv', header = None)
 
 sims = []
 sims_order = []
@@ -29,7 +29,7 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     # with a 100x100 lattice, first-order Potts neighborhood, a non periodic boundary and a standard
     # temperature.
     global sim_index
-    dim_x = dim_y = 256
+    dim_x = dim_y = 100
     specs = [
         Metadata(num_processors=8),
         PottsCore(dim_x=dim_x,
@@ -107,52 +107,52 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     weights_a = [1, 1]
     weights_b = [1, 1]
 
-    # a_cells_f1 = random.choices(cell_type_a, weights = weights_a, k = 32)
-    # b_cells_f1 = random.choices(cell_type_b, weights = weights_b, k = 32)
+    a_cells_f1 = random.choices(cell_type_a, weights = weights_a, k = 32)
+    b_cells_f1 = random.choices(cell_type_b, weights = weights_b, k = 32)
 
-    # f1 = [a_cells_f1[0:2], b_cells_f1[0:2], a_cells_f1[2:4], b_cells_f1[2:4],
-    #     b_cells_f1[4:6], a_cells_f1[4:6], b_cells_f1[6:8], a_cells_f1[6:8],
-    #     a_cells_f1[8:10], b_cells_f1[8:10], a_cells_f1[10:12], b_cells_f1[10:12],
-    #     b_cells_f1[12:14], a_cells_f1[12:14], b_cells_f1[14:16], a_cells_f1[14:16],
-    #     a_cells_f1[16:18], b_cells_f1[16:18], a_cells_f1[18:20], b_cells_f1[18:20],
-    #     b_cells_f1[20:22], a_cells_f1[20:22], b_cells_f1[22:24], a_cells_f1[22:24],
-    #     a_cells_f1[24:26], b_cells_f1[24:26], a_cells_f1[26:28], b_cells_f1[26:28],
-    #     b_cells_f1[28:30], a_cells_f1[28:30], b_cells_f1[30:32], a_cells_f1[30:32]]
-    # f1 = [item for sublist in f1 for item in sublist]
+    f1 = [a_cells_f1[0:2], b_cells_f1[0:2], a_cells_f1[2:4], b_cells_f1[2:4],
+        b_cells_f1[4:6], a_cells_f1[4:6], b_cells_f1[6:8], a_cells_f1[6:8],
+        a_cells_f1[8:10], b_cells_f1[8:10], a_cells_f1[10:12], b_cells_f1[10:12],
+        b_cells_f1[12:14], a_cells_f1[12:14], b_cells_f1[14:16], a_cells_f1[14:16],
+        a_cells_f1[16:18], b_cells_f1[16:18], a_cells_f1[18:20], b_cells_f1[18:20],
+        b_cells_f1[20:22], a_cells_f1[20:22], b_cells_f1[22:24], a_cells_f1[22:24],
+        a_cells_f1[24:26], b_cells_f1[24:26], a_cells_f1[26:28], b_cells_f1[26:28],
+        b_cells_f1[28:30], a_cells_f1[28:30], b_cells_f1[30:32], a_cells_f1[30:32]]
+    f1 = [item for sublist in f1 for item in sublist]
+    checkeboard_csv.iloc[:, 1] = f1
 
+    # BLOCK_SIZE = 2
+    # ROW_LENGTH = 23
+    # N_ROWS = 23          # 23 * 23 = 529
+    # TOTAL_LENGTH = ROW_LENGTH * N_ROWS
+    # CT_DENSITY = int(np.ceil(TOTAL_LENGTH/2))
+
+    # a_cells = random.choices(cell_type_a, weights=weights_a, k=CT_DENSITY)
+    # b_cells = random.choices(cell_type_b, weights=weights_b, k=CT_DENSITY)
+
+    # f1 = []
+    # a_idx = b_idx = 0
+    # for row in range(N_ROWS):
+    #     row_cells = []
+    #     label = "a" if row % 2 == 0 else "b"   # row0 starts a, row1 starts b, ...
+    #     while len(row_cells) < ROW_LENGTH:
+    #         remaining = ROW_LENGTH - len(row_cells)
+    #         take = min(BLOCK_SIZE, remaining)  # last block in a row may be just 1 cell
+
+    #         if label == "a":
+    #             chunk = a_cells[a_idx:a_idx + take]
+    #             a_idx += take
+    #         else:
+    #             chunk = b_cells[b_idx:b_idx + take]
+    #             b_idx += take
+
+    #         row_cells.extend(chunk)
+    #         label = "b" if label == "a" else "a"  # flip for next block
+
+    #     f1.extend(row_cells)
+    # f1 = f1[:TOTAL_LENGTH]  # safety trim
     # checkeboard_csv.iloc[:, 1] = f1
 
-    BLOCK_SIZE = 2
-    ROW_LENGTH = 23
-    N_ROWS = 23          # 23 * 23 = 529
-    TOTAL_LENGTH = ROW_LENGTH * N_ROWS
-    CT_DENSITY = int(np.ceil(TOTAL_LENGTH/2))
-
-    a_cells = random.choices(cell_type_a, weights=weights_a, k=CT_DENSITY)
-    b_cells = random.choices(cell_type_b, weights=weights_b, k=CT_DENSITY)
-
-    f1 = []
-    a_idx = b_idx = 0
-    for row in range(N_ROWS):
-        row_cells = []
-        label = "a" if row % 2 == 0 else "b"   # row0 starts a, row1 starts b, ...
-        while len(row_cells) < ROW_LENGTH:
-            remaining = ROW_LENGTH - len(row_cells)
-            take = min(BLOCK_SIZE, remaining)  # last block in a row may be just 1 cell
-
-            if label == "a":
-                chunk = a_cells[a_idx:a_idx + take]
-                a_idx += take
-            else:
-                chunk = b_cells[b_idx:b_idx + take]
-                b_idx += take
-
-            row_cells.extend(chunk)
-            label = "b" if label == "a" else "a"  # flip for next block
-
-        f1.extend(row_cells)
-    f1 = f1[:TOTAL_LENGTH]  # safety trim
-    checkeboard_csv.iloc[:, 1] = f1
     checkeboard_csv.to_csv('checkerboard_2alleles_f1.pif', sep=' ', index=False, header=False)
     
     # Initialize cells over the entire domain.
@@ -191,33 +191,18 @@ def main(a1a1, a1a2, a2a2, a1b1, a1b2, a2b1, a2b2, b1b1, b1b2, b2b2):
     cc3d_sim.finish()
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
-# if __name__ == '__main__':
-#     for m in trange(len(hetero_adh_df), desc=' Overall batch progess'):
-#         for n in trange(100, desc=' Single sim batch progress'):
-#             main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
-#              hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
-#              hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
-#              hetero_adh_df.iloc[m, 9])
-#             sims.append(hetero_adh_df.iloc[m])
-#             sims_order.append(n)
-#             sim_index += 1
-#         sim_index = 1
-
-# finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
-# finish_cells_df = pd.DataFrame(finish_cells)
-# finish_cells_df.to_csv('hetero_finish_cells_heritability_f1.csv', index=False)
-
 if __name__ == '__main__':
-    for n in trange(100, desc=' Single sim batch progress'):
-        main(hetero_adh_df.iloc[0, 0], hetero_adh_df.iloc[0, 1], hetero_adh_df.iloc[0, 2],
-            hetero_adh_df.iloc[0, 3], hetero_adh_df.iloc[0, 4], hetero_adh_df.iloc[0, 5],
-            hetero_adh_df.iloc[0, 6], hetero_adh_df.iloc[0, 7], hetero_adh_df.iloc[0, 8], 
-            hetero_adh_df.iloc[0, 9])
-        sims.append(hetero_adh_df.iloc[0])
-        sims_order.append(n)
-        sim_index += 1
-    sim_index = 1
+    for m in trange(len(hetero_adh_df), desc=' Overall batch progess'):
+        for n in trange(100, desc=' Single sim batch progress'):
+            main(hetero_adh_df.iloc[m, 0], hetero_adh_df.iloc[m, 1], hetero_adh_df.iloc[m, 2],
+             hetero_adh_df.iloc[m, 3], hetero_adh_df.iloc[m, 4], hetero_adh_df.iloc[m, 5],
+             hetero_adh_df.iloc[m, 6], hetero_adh_df.iloc[m, 7], hetero_adh_df.iloc[m, 8], 
+             hetero_adh_df.iloc[m, 9])
+            sims.append(hetero_adh_df.iloc[m])
+            sims_order.append(n)
+            sim_index += 1
+        sim_index = 1
 
 finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('heritability_500_hetero_f1_finish_cells.csv', index=False)
+finish_cells_df.to_csv('hetero_finish_cells_heritability_5x5x5_f1.csv', index=False)
