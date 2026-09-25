@@ -106,7 +106,7 @@ aas = pd.DataFrame(flattened.iloc[:, 0].tolist(), columns = sorted_js[0:3])
 abs = pd.DataFrame(flattened.iloc[:, 1].tolist(), columns = sorted_js[3:7])
 bbs = pd.DataFrame(flattened.iloc[:, 2].tolist(), columns = sorted_js[7:10])
 hetero_adh_df = pd.concat([aas, abs, bbs], axis = 1)
-print(hetero_adh_df)
+print(hetero_adh_df.head(20))
 print(len(hetero_adh_df))
 hetero_adh_df.to_csv('heritability_5x5x5_hetero_adh_df', index=False)
 
@@ -118,7 +118,7 @@ abs_stats = pd.DataFrame(flattened_stats.iloc[:, 1].tolist(), columns = ['ab_pro
 bbs_stats = pd.DataFrame(flattened_stats.iloc[:, 2].tolist(), columns = ['bb_provided_mean', 'bb_sample_mean',
                                                                          'bb_provided_std', 'bb_sample_std'])
 stats_check_df = pd.concat([aas_stats, abs_stats, bbs_stats], axis = 1)
-print(stats_check_df)
+print(stats_check_df.head(20))
 stats_check_df.to_csv('heritability_5x5x5_stats_check_df', index=False)
 
 # print(hetero_adh_df.iloc[0:10,:])

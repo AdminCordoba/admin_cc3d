@@ -123,36 +123,21 @@ def main(jaa, jab, jbb, output_dir):
 
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
-# if __name__ == '__main__':
-#     for m in range(25):
-#         for n in trange(200, desc='Batch progress'):
-#             main(heritability_combs[m][0], heritability_combs[m][1], heritability_combs[m][2])
-#             sims.append(heritability_combs[m])
-#             sims_order.append(n)
-#             sim_index += 1
-#         sim_index = 1
-
-# finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
-# finish_cells_df = pd.DataFrame(finish_cells)
-# finish_cells_df.to_csv('homo_finish_cells_heritability.csv', index=False)
-
 if __name__ == '__main__':
-    base_output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_test/5x5x5'
+    base_output_dir = "/home/adminc/Documents/admin_cc3d/Output/heritability_test/5x5x5"
 
     for m in trange(len(combs), desc=' Overall batch progress'):
         jaa, jab, jbb = combs[m]
-        combo_output_dir = os.path.join(base_output_dir, f'samemean_{jaa}_{jab}_{jbb}')
+        combo_output_dir = os.path.join(base_output_dir, f'heritability_5x5x5_{jaa}_{jab}_{jbb}')
         os.makedirs(combo_output_dir, exist_ok=True)
 
-        for n in trange(100, desc=' Single sim batch progress'):
+        for n in trange(200, desc='Single sim batch progress'):
             main(jaa, jab, jbb, combo_output_dir)
             sims.append(combs[m])
             sims_order.append(n)
             sim_index += 1
         sim_index = 1
 
-
-
 finish_cells = {'Sim_name':sims, 'sim_id': sims_order, 'Num_finishing_cells': num_cells}
 finish_cells_df = pd.DataFrame(finish_cells)
-finish_cells_df.to_csv('samemean_5x5x5_homo_finish_cells.csv', index=False)
+finish_cells_df.to_csv('homo_finish_cells_heritability_5x5x5.csv', index=False)

@@ -1,0 +1,22 @@
+Paso 7. Receta de recuperación tras una caída
+
+Guárdala en algún lugar visible. Es lo que harás desde casa cuando el clúster se caiga y vuelva.
+
+bash
+# 1. ¿Siguen vivos los servicios y los nodos?
+sinfo -N -l
+squeue -u jessicac
+
+# 2. Si algún nodo aparece down/drain y YA está encendido con slurmd corriendo:
+sudo scontrol update NodeName=n002,n003,n004 State=RESUME
+
+# 3. SOLO si squeue está vacío (para no duplicar tareas que sigan en cola):
+conda activate cc3d_env
+cd ~/cc3d_scripts
+PENDING=$(python pending_tasks.py parents)
+echo "$PENDING"
+sbatch --array=${PENDING}%9 run_cc3d_parents_array.slurm
+
+Si PENDING sale vacío, todo terminó y no hay nada que lanzar. Para hijos, cambia parents por children y usa run_cc3d_children_array.slurm.
+
+Si una tarea se interrumpió a la mitad, al reintentarla reescribe sus .vtk con los mismos nombres. Tras cualquier recuperación, verifica que la carpeta tenga 100 .vtk.
