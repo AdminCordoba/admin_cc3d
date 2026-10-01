@@ -28,8 +28,8 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Configuration — edit ROOT_DIR before running
 # ---------------------------------------------------------------------------
-ROOT_DIR = Path("/home/adminc/Documents/admin_cc3d/Output/tda_homovshetero")
-OUTPUT_FILE = Path("tda_homovshetero.csv")
+ROOT_DIR = Path("/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/combined_K")
+OUTPUT_FILE = Path("/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/combined_K/combined_K.csv")
 
 # Regex that matches the filename (stem, without .csv)
 # Groups: (hetero_date, homo_date, celltype, dim, linkage)
@@ -37,6 +37,8 @@ PATTERN = re.compile(
     r"comb_\d+__hetero_11x11_(\d{6})__homo_11x11_(\d{6})_(AB|A|B|X)_(dim\d+)_(average|complete|single|ward)",
     re.IGNORECASE,
 )
+
+CHECKPOINT_KEYWORD = "checkpoint"   # matched case-insensitively in source_file
 
 # ---------------------------------------------------------------------------
 
@@ -117,6 +119,29 @@ def main() -> None:
 
     print(f"\nCombined shape: {combined.shape}")
     print(combined.head())
+
+    # --- Identify checkpoint rows ---------------------------------------
+    is_checkpoint = combined["source_file"].str.contains(
+        CHECKPOINT_KEYWORD, case=False, regex=False, na=False
+    )
+
+    n_rows = int(is_checkpoint.sum())
+    n_files = combined.loc[is_checkpoint, "source_file"].nunique()
+
+    print(f"\nCheckpoint files found : {n_files}")
+    print(f"Checkpoint rows found  : {n_rows}")
+
+    if n_rows:
+        print("\nRows per checkpoint file:")
+        print(
+            combined.loc[is_checkpoint, "source_file"]
+            .value_counts()
+            .to_string()
+        )
+
+    # --- Remove them ----------------------------------------------------
+    combined = combined.loc[~is_checkpoint].reset_index(drop=True)
+    print(f"\nShape after removing checkpoints: {combined.shape}")
 
     combined.to_csv(OUTPUT_FILE, index=False)
     print(f"\nSaved → {OUTPUT_FILE.resolve()}")
