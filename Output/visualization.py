@@ -9,9 +9,9 @@ import numpy as np
 # Visualización de morfoespacios #
 ##################################
 
-os.chdir('/home/adminc/Documents/admin_cc3d/Output/same_mean_test/vis_check')
-input_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_test/vis_check'
-output_dir = '/home/adminc/Documents/admin_cc3d/Output/same_mean_test/vis_check'
+os.chdir('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/combined_K')
+input_dir = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/combined_K'
+output_dir = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/combined_K/cutt-off_patterns'
 
 # Matplotlib function for 2D visualization with cell borders
 def visualize_with_matplotlib(filename):
@@ -92,10 +92,10 @@ def visualize_with_matplotlib(filename):
     unique_types = np.unique(cell_types[cell_types > 0])  # Exclude type 0 if background
     
     type_labels = {
-        1: 'A1',
-        2: 'A2',
-        3: 'B1',
-        4: 'B2'
+        1: 'a1',
+        2: 'a2',
+        3: 'b1',
+        4: 'b2'
     }
 
     legend_elements = [

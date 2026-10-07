@@ -124,14 +124,14 @@ def main(jaa, jab, jbb, output_dir):
 
 # Execute simulation with given adhesion values (jaa, jab, jbb)
 if __name__ == '__main__':
-    base_output_dir = "/home/adminc/Documents/admin_cc3d/Output/heritability_test/5x5x5"
+    base_output_dir = "/home/adminc/Documents/admin_cc3d/Output/heritability_test/5x5x5/homo/"
 
     for m in trange(len(combs), desc=' Overall batch progress'):
         jaa, jab, jbb = combs[m]
         combo_output_dir = os.path.join(base_output_dir, f'heritability_5x5x5_{jaa}_{jab}_{jbb}')
         os.makedirs(combo_output_dir, exist_ok=True)
 
-        for n in trange(200, desc='Single sim batch progress'):
+        for n in trange(100, desc='Single sim batch progress'):
             main(jaa, jab, jbb, combo_output_dir)
             sims.append(combs[m])
             sims_order.append(n)
