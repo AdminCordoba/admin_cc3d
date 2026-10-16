@@ -42,10 +42,10 @@ import pandas as pd
 # =============================================================================
 
 # --- Paths -------------------------------------------------------------------
-SUMMARY_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/clusters_k8_summary_individuales.csv"
+SUMMARY_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/clusters_k12_summary_individuales.csv"
 # Folders searched for the VTKs (all are indexed together).
 INPUT_DIRS = [
-    "/home/adminc/Documents/admin_cc3d/Output/11x11_morphospaces/homo_morphospaces/",
+    "/home/adminc/Documents/admin_cc3d/Output/11x11_morphospaces/homo_morphospaces/"
 ]
 OUTPUT_DIR = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/cutt-off_patterns/"
 MANIFEST_NAME = "selected_files_manifest.csv"
@@ -58,8 +58,8 @@ DIMENSION_FILTER = None   # None | "dim0" | "dim1"
 CELLTYPE_FILTER = None    # None | "X" | "A" | "B"
 
 # --- Step 2: qualifying-clustering rule ------------------------------------------
-MAX_NSIMS_SMALL = 100          # a cluster is "small" if nsimsincluster <= this
-MIN_SMALL_CLUSTERS = 7        # a clustering qualifies if >= this many of its clusters are small
+MAX_NSIMS_SMALL = 1331          # a cluster is "small" if nsimsincluster <= this
+MIN_SMALL_CLUSTERS = 12        # a clustering qualifies if >= this many of its clusters are small
 LINKAGE_FILTER = None         # None = all linkage methods (default); or e.g. "single" to restrict
 QUALIFYING_LIST_NAME = "qualifying_clusterings.csv"
 
@@ -84,13 +84,23 @@ SKIP_EXISTING = True          # do not re-render PNGs that already exist
 FILENAME_EXTENSION = ".csv"   # tokens ending with this are treated as filenames
 CONTENT_SEP = ";"             # separator inside the `content` / `leaf_id` columns
 
-# Individuales VTKs have only 2 cell types (a, b) instead of the 4 (a1, a2, b1, b2) used before.
+# Homo VTKs have only 2 cell types (a, b).
 CELL_TYPE_COLORS = {
     0: "#ffffff",  # medium
     1: "#dc267f",  # a - pink
     2: "#ffb000",  # b - yellow
 }
 CELL_TYPE_LABELS = {1: "a", 2: "b"}
+
+# # Hetero VTKs have 4 cell types (a1, a2, b1, b2).
+# CELL_TYPE_COLORS = {
+#     0: "#ffffff",  # medium
+#     1: "#dc267f",  # a1 - pink
+#     2: "#ef7ea8",  # a2 - pale pink
+#     3: "#ffb000",  # b1 - yellow
+#     4: "#ffe284",  # b2 - pale yellow
+# }
+# CELL_TYPE_LABELS = {1: "a1", 2: "a2", 3: "b1", 4: "b2"}
 
 # One clustering = one unique combination of these (the individuales CSV has no `comb` column).
 CLUSTERING_KEYS = ["dimension", "celltype", "linkage_method", "morphospace"]

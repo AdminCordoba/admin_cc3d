@@ -42,8 +42,8 @@ import pandas as pd
 # =============================================================================
 
 # --- Paths -------------------------------------------------------------------
-SUMMARY_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/clusters_k6_summary_individuales.csv"
-INPUT_DIR = "/home/adminc/Documents/admin_cc3d/Output/11x11_morphospaces/homo_morphospaces/"
+SUMMARY_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/clusters_k4_summary_individuales.csv"
+INPUT_DIR = "/home/adminc/Documents/admin_cc3d/Output/11x11_morphospaces/"
 OUTPUT_DIR = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/cutt-off_patterns/"
 MANIFEST_NAME = "selected_files_manifest.csv"
 
@@ -52,8 +52,8 @@ DIMENSION_FILTER = None   # None | "dim0" | "dim1"
 CELLTYPE_FILTER = None    # None | "X" | "A" | "B"
 
 # --- Step 2: qualifying-clustering rule ------------------------------------------
-MAX_NSIMS_SMALL = 25          # a cluster is "small" if nsimsincluster < this
-MIN_SMALL_CLUSTERS = 5        # a clustering qualifies if >= this many of its clusters are small
+MAX_NSIMS_SMALL = 2662          # a cluster is "small" if nsimsincluster < this
+MIN_SMALL_CLUSTERS = 4        # a clustering qualifies if >= this many of its clusters are small
 LINKAGE_FILTER = None         # None = all linkage methods (default); or e.g. "single" to restrict
 QUALIFYING_LIST_NAME = "qualifying_clusterings.csv"
 

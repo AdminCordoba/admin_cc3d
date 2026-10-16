@@ -24,8 +24,8 @@ COMB_PATTERN = re.compile(r"^comb_(\d+)$")
 FILE_PATTERN = re.compile(
     r"^dendrogram_(dim[01])_(?:([AB])_)?(average|complete|single|ward|weighted)\.csv$"
 )  # no coincide con dendrogram_order_*.csv
-N_CLUSTERS = 6
-MAX_LISTED_SIMS = 25                    # clusters más grandes: leaf_id/content quedan vacíos
+N_CLUSTERS = 4
+MAX_LISTED_SIMS = 2662                    # clusters más grandes: leaf_id/content quedan vacíos
 LIST_SEP = ";"
 OUT_NAME = "clusters_k{k}_summary.csv"
 COLUMNS = ["dimension", "celltype", "linkage_method", "comb", "morphospace",

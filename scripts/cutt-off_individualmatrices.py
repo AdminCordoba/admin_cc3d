@@ -25,8 +25,8 @@ MORPHOSPACE_PATTERN = re.compile(r"^(hetero|homo)_11x11_\d+$")  # skips resumen_
 FILE_PATTERN = re.compile(
     r"^dendrogram_(dim[01])_(?:([AB])_)?(average|complete|single|ward|weighted)\.csv$"
 )  # does not match dendrogram_order_*.csv
-N_CLUSTERS = 8
-MAX_LISTED_SIMS = 100        # larger clusters: leaf_id/content left empty
+N_CLUSTERS = 12
+MAX_LISTED_SIMS = 1331        # larger clusters: leaf_id/content left empty
 LIST_SEP = ";"
 OUT_NAME = "clusters_k{k}_summary_individuales.csv"
 COLUMNS = ["dimension", "celltype", "linkage_method", "morphospace",
