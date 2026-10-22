@@ -1,18 +1,19 @@
 {
-	"folders": [
-		{
-			"path": ".."
-		},
-		{
-			"path": "../../Vive"
-		},
-		{
-			"path": "../../SUS"
-		}
-	],
-	"settings": {
-		"r.rpath.linux": "/home/adminc/anaconda3/envs/stats_env/bin/R",
-		"python-envs.defaultEnvManager": "ms-python.python:conda",
-		"python-envs.defaultPackageManager": "ms-python.python:conda"
-	}
+    "folders": [
+        {
+            "path": ".."
+        },
+        {
+            "path": "../../Vive"
+        },
+        {
+            "path": "../../SUS"
+        }
+    ],
+    "settings": {
+        "r.rpath.linux": "/home/adminc/anaconda3/envs/stats_env/bin/R",
+        "r.rterm.linux": "/home/adminc/anaconda3/envs/stats_env/bin/R",
+        "python-envs.defaultEnvManager": "ms-python.python:conda",
+        "python-envs.defaultPackageManager": "ms-python.python:conda"
+    }
 }

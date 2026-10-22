@@ -11,7 +11,7 @@ from scipy.stats import mannwhitneyu
 #######################################################
 
 #### Statistical test for same_mean matrix distances ####
-distances_df = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/matrix_distances.csv')
+distances_df = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/matrix_distances.csv')
 # print(distances_df.head())
 # print(distances_df.shape)
 # print(distances_df['adh_comb'].unique())
@@ -23,7 +23,7 @@ distances_df = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_same_me
 # print(distances_df['distance'].dtype)
 # print(distances_df.isna().any().any())
 
-base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/samemean_distances/'
+base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/4_samemean_distances/5x5x5/'
 my_palette = {'hetero-hetero': 'limegreen', 'homo-homo': 'dodgerblue', 'homo-hetero': 'tomato'}
 
 adh_categories = sorted(distances_df['adh_comb'].unique())
