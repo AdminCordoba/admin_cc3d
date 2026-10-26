@@ -1,23 +1,26 @@
 """
 Pipeline de Betti a partir de birth_death.csv.
 
-  python betti_pipeline.py diagnose   # diagnóstico de radios: tablas, CSV e histogramas
-  python betti_pipeline.py compute    # diagnóstico en consola + cálculo y guardado de bettifrombd.csv
+  python betti_pipeline.py diagnose   # resumen en consola + histogramas de max death / min birth
+  python betti_pipeline.py compute    # resumen en consola + cálculo y guardado de bettifrombd.csv
+                                      # (siempre recalcula; no busca archivos de corridas anteriores)
 
 Pasos:
   1. Carga birth_death.csv
-  2. Diagnóstico del rango de radios POR GRUPO = (adh_comb, celltype, dimension).
-     Cada grupo contiene las sims homo y hetero de esa combinación (~200 unidades),
-     que comparten el mismo grid para poder compararse radio a radio.
-  3. Un grid de radios (linspace) por grupo (125 adh_comb x 3 celltype x 2 dim = 750)
-  4. Curva de Betti por (adh_comb, sim_name, celltype, dimension), evaluada en el
-     grid de SU grupo
-  5. Guarda / recarga bettifrombd.csv
+  2. Para cada grupo = (adh_comb, celltype, dimension), que contiene las sims homo y hetero
+     de esa combinación (~200 unidades), se calcula r_q99: el radio en el que el 99% de las
+     sims del grupo ya terminó su actividad (cuantil RADIUS_QUANTILE del max death finito
+     por simulación)
+  3. Un grid de radios (linspace) por grupo: de su birth mínimo a su r_q99. Homo y hetero
+     comparten el grid dentro del grupo para poder compararse radio a radio
+  4. Curva de Betti por (adh_comb, sim_name, celltype, dimension), evaluada en el grid de
+     SU grupo; la columna r_q<cuantil> (r_q99 con RADIUS_QUANTILE = 0.99) indica el radio
+     cuantil de cada grupo; vale NA en los grupos sin ningún feature con death finito
+  5. Guarda bettifrombd.csv (único CSV que genera el pipeline); plot_betti.py lo lee
 
 Unidad de análisis = (adh_comb, sim_name, celltype)
 """
 import argparse
-import math
 
 import matplotlib
 matplotlib.use("Agg")  # headless rendering
@@ -33,10 +36,6 @@ from pathlib import Path
 BASE_DIR = Path("/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5")
 BIRTH_DEATH_CSV = BASE_DIR / "birth_death.csv"
 BETTI_CSV = BASE_DIR / "bettifrombd.csv"
-UNIT_MAX_CSV = BASE_DIR / "unit_max_death.csv"
-UNIT_MIN_CSV = BASE_DIR / "unit_min_birth.csv"
-GROUP_TABLE_CSV = BASE_DIR / "radii_diagnostic_by_group.csv"
-RADII_CSV = BASE_DIR / "radii_grids.csv"
 FIG_DIR = Path("/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5")
 
 # ----------------------------------------------------------------------
@@ -50,22 +49,17 @@ EXPECTED_SIMS_PER_GROUP = 100  # sims por (adh_comb, morphospace_type, celltype,
 # ----------------------------------------------------------------------
 # CONFIG: grid de radios (se aplica a cada grupo por separado)
 # ----------------------------------------------------------------------
-N_RADII_GRID = 80
-# 'global'   -> r_max = máximo death finito del grupo
-# 'quantile' -> r_max = cuantil RADIUS_QUANTILE de los máximos por unidad del grupo
-# 'auto'     -> 'global' si suficientes unidades del grupo llegan cerca del máximo;
-#               si no, 'quantile'
-RADIUS_MODE = "auto"
-RADIUS_QUANTILE = 0.99
-NEAR_MAX_TOL = 0.05              # "cerca del máximo" = >= (1 - tol) * máx. del grupo
-MIN_UNITS_NEAR_MAX_FRAC = 0.01   # 'auto': fracción mínima de unidades cerca del máximo...
-MIN_UNITS_NEAR_MAX_ABS = 5       # ...y piso absoluto (con ~200 unidades, 1% = 2 es muy poco)
+N_RADII_GRID = 100
+RADIUS_QUANTILE = 0.99  # r_max del grupo = este cuantil del max death por simulación
+# nombre de la columna con el radio cuantil de cada grupo en bettifrombd.csv: depende de
+# RADIUS_QUANTILE (0.99 -> r_q99, 0.95 -> r_q95, 0.995 -> r_q99_5)
+R_Q_COL = f"r_q{RADIUS_QUANTILE * 100:g}".replace(".", "_")
+NA_REP = "NA"  # cómo se escribe un valor ausente en bettifrombd.csv
 N_WORST_GROUPS_REPORTED = 10
 
 # ----------------------------------------------------------------------
-# CONFIG: cache, histogramas y estilo
+# CONFIG: histogramas y estilo
 # ----------------------------------------------------------------------
-RECOMPUTE_BETTI = False  # True = ignora bettifrombd.csv existente y recalcula
 PALETTE = {"hetero": "limegreen", "homo": "dodgerblue"}
 MORPH_ORDER = ["homo", "hetero"]
 DPI = 150
@@ -115,7 +109,7 @@ def save_fig(fig, filename: str) -> Path:
 
 
 # ----------------------------------------------------------------------
-# DIAGNÓSTICO DEL RANGO DE RADIOS (por grupo adh_comb x celltype x dimension)
+# RADIO CUANTIL POR GRUPO (adh_comb x celltype x dimension)
 # ----------------------------------------------------------------------
 def unit_max_death(df: pd.DataFrame) -> pd.DataFrame:
     """Máximo death FINITO por (unidad, dimensión). Las unidades sin ningún
@@ -131,110 +125,88 @@ def unit_min_birth(df: pd.DataFrame) -> pd.DataFrame:
             .rename("min_birth").reset_index())
 
 
-def diagnose_groups(df: pd.DataFrame):
+def compute_group_radii(df: pd.DataFrame):
     """Devuelve (per_unit, group_table). group_table tiene una fila por grupo
-    (adh_comb, celltype, dimension) con su rango de radios y estadísticos."""
+    (adh_comb, celltype, dimension) con:
+      r_min       birth mínimo del grupo (inicio del grid)
+      R_Q_COL     cuantil RADIUS_QUANTILE del max death por simulación del grupo;
+                  NaN si el grupo no tiene ningún feature con death finito
+      r_grid_max  fin del grid (= R_Q_COL; en grupos sin features, un valor de relleno)
+    """
     per_unit = unit_max_death(df)
-    r_min_by_group = df.groupby(GROUP_COLS)["birth"].min().rename("r_min")
 
-    rows = []
-    for key, sub in per_unit.groupby(GROUP_COLS, sort=True):
-        vals = np.sort(sub["max_death"].to_numpy())[::-1]
-        n = len(vals)
-        gmax = float(vals[0])
-        second = float(vals[1]) if n > 1 else float("nan")
-        n_near = int((vals >= (1 - NEAR_MAX_TOL) * gmax).sum())
-        min_near = max(MIN_UNITS_NEAR_MAX_ABS, math.ceil(MIN_UNITS_NEAR_MAX_FRAC * n))
-        r_quantile = float(np.quantile(vals, RADIUS_QUANTILE))
+    by_group = per_unit.groupby(GROUP_COLS)["max_death"]
+    table = by_group.size().rename("n_units").reset_index()
+    table = table.merge(by_group.quantile(RADIUS_QUANTILE).rename(R_Q_COL).reset_index(),
+                        on=GROUP_COLS)
+    above = (per_unit.merge(table[GROUP_COLS + [R_Q_COL]], on=GROUP_COLS)
+             .assign(above=lambda t: t["max_death"] > t[R_Q_COL])
+             .groupby(GROUP_COLS)["above"].sum().rename("n_above").reset_index())
+    table = table.merge(above, on=GROUP_COLS)
+    r_min = df.groupby(GROUP_COLS)["birth"].min().rename("r_min").reset_index()
+    table = table.merge(r_min, on=GROUP_COLS, how="left")
+    table["r_grid_max"] = table[R_Q_COL]
 
-        if RADIUS_MODE in ("global", "quantile"):
-            mode_used = RADIUS_MODE
-        elif RADIUS_MODE == "auto":
-            mode_used = "global" if n_near >= min_near else "quantile"
-        else:
-            raise ValueError(f"RADIUS_MODE inválido: {RADIUS_MODE!r}")
-        r_max = gmax if mode_used == "global" else r_quantile
-
-        rows.append(dict(
-            adh_comb=key[0], celltype=key[1], dimension=int(key[2]),
-            n_units=n, global_max=gmax, second_max=second,
-            ratio_second_first=second / gmax if n > 1 else float("nan"),
-            n_near_max=n_near, min_units_near=min_near, r_quantile=r_quantile,
-            mode_used=mode_used, r_max=r_max, n_cut=int((vals > r_max).sum()),
-        ))
-
-    table = pd.DataFrame(rows).merge(r_min_by_group.reset_index(), on=GROUP_COLS, how="left")
-
-    # grupos que existen (adh_comb x celltype x dimensión) pero sin ningún death finito
+    # grupos que existen (adh_comb x celltype x dimensión) pero sin ningún death finito:
+    # no tienen cuantil (R_Q_COL = NA); su grid de relleno (mediana de su dimensión)
+    # sólo sirve para escribir sus filas con Betti = 0
     expected = (df[["adh_comb", "celltype"]].drop_duplicates()
                 .merge(pd.DataFrame({"dimension": sorted(df["dimension"].unique())}), how="cross"))
     missing = expected.merge(table[GROUP_COLS], on=GROUP_COLS, how="left", indicator=True)
     missing = missing[missing["_merge"] == "left_only"].drop(columns="_merge")
     if not missing.empty:
-        fb = table.groupby("dimension")[["r_min", "r_max"]].median()
+        fb = table.groupby("dimension")[["r_min", R_Q_COL]].median()
         missing = missing.assign(
-            n_units=0, mode_used="fallback",
+            n_units=0, n_above=0,
             r_min=missing["dimension"].map(fb["r_min"]),
-            r_max=missing["dimension"].map(fb["r_max"]),
+            r_grid_max=missing["dimension"].map(fb[R_Q_COL]),
         )
-        print(f"\nWARNING: {len(missing)} grupo(s) sin features con death finito; "
-              f"usan la mediana de r_min/r_max de su dimensión (Betti = 0 en todo el grid):")
+        print(f"\nWARNING: {len(missing)} grupo(s) sin features con death finito: {R_Q_COL} = NA, "
+              f"Betti = 0 en un grid de relleno (mediana de r_min y {R_Q_COL} de su dimensión):")
         print(missing[GROUP_COLS].head(20).to_string(index=False))
         table = pd.concat([table, missing], ignore_index=True)
 
-    bad = table[table["r_max"] <= table["r_min"]]
+    bad = table[table["r_grid_max"] <= table["r_min"]]
     if not bad.empty:
-        print(f"\nWARNING: {len(bad)} grupo(s) con r_max <= r_min (grid degenerado):")
-        print(bad[GROUP_COLS + ["r_min", "r_max"]].head(20).to_string(index=False))
+        print(f"\nWARNING: {len(bad)} grupo(s) con fin de grid <= r_min (grid degenerado):")
+        print(bad[GROUP_COLS + ["r_min", "r_grid_max"]].head(20).to_string(index=False))
 
     return per_unit, table.sort_values(GROUP_COLS).reset_index(drop=True)
 
 
 def print_group_summary(table: pd.DataFrame) -> None:
-    t = table[table["mode_used"] != "fallback"]
-    print(f"\n{'=' * 70}\n=== Diagnóstico por grupo (adh_comb x celltype x dimensión) ===\n{'=' * 70}")
-    print(f"grupos: {len(table)} | unidades por grupo (mediana): {t['n_units'].median():.0f}")
-    print(f"RADIUS_MODE={RADIUS_MODE!r}, cuantil={RADIUS_QUANTILE:g}, "
-          f"tol cerca-del-máximo={NEAR_MAX_TOL:.0%}, "
-          f"mínimo cerca del máximo = max({MIN_UNITS_NEAR_MAX_ABS}, "
-          f"{MIN_UNITS_NEAR_MAX_FRAC:.0%} del grupo)")
+    n_na = int(table[R_Q_COL].isna().sum())
+    print(f"\n{'=' * 70}\n=== Radio cuantil {RADIUS_QUANTILE:g} ({R_Q_COL}) por grupo "
+          f"(adh_comb x celltype x dimensión) ===\n{'=' * 70}")
+    print(f"grupos: {len(table)} (sin features, {R_Q_COL} = NA: {n_na}) | "
+          f"simulaciones por grupo (mediana): {table.loc[table['n_units'] > 0, 'n_units'].median():.0f}")
 
-    print("\nModo usado por dimensión x celltype (nº de grupos):")
-    print(table.groupby(["dimension", "celltype"])["mode_used"]
-          .value_counts().unstack(fill_value=0).to_string())
-
-    print("\nDistribución de r_max entre grupos, por dimensión:")
-    print(table.groupby("dimension")["r_max"].describe()
+    print(f"\nDistribución de {R_Q_COL} entre grupos, por dimensión x celltype:")
+    print(table.groupby(["dimension", "celltype"])[R_Q_COL].describe()
           [["min", "25%", "50%", "75%", "max"]].round(4).to_string())
 
-    print("\nUnidades cerca del máximo por grupo (n_near_max), por dimensión:")
-    print(t.groupby("dimension")["n_near_max"].describe()
-          [["min", "25%", "50%", "75%", "max"]].to_string())
+    print(f"\n{N_WORST_GROUPS_REPORTED} grupos con mayor {R_Q_COL}:")
+    print(table.nlargest(N_WORST_GROUPS_REPORTED, R_Q_COL)
+          [GROUP_COLS + ["n_units", "r_min", R_Q_COL]].round(4).to_string(index=False))
 
-    cols = GROUP_COLS + ["n_units", "global_max", "second_max", "ratio_second_first",
-                         "n_near_max", "mode_used", "r_max"]
-    print(f"\n{N_WORST_GROUPS_REPORTED} grupos con menor n_near_max (máximo más aislado):")
-    print(t.sort_values(["n_near_max", "ratio_second_first"])[cols]
-          .head(N_WORST_GROUPS_REPORTED).round(4).to_string(index=False))
-    print(f"\n{N_WORST_GROUPS_REPORTED} grupos con menor razón segundo/primero:")
-    print(t.sort_values("ratio_second_first")[cols]
-          .head(N_WORST_GROUPS_REPORTED).round(4).to_string(index=False))
-
-    trunc = t[t["n_cut"] > 0]
-    print(f"\nGrupos que truncan unidades (modo quantile): {len(trunc)}; "
-          f"unidades con death > r_max en total: {int(t['n_cut'].sum())} "
-          f"de {int(t['n_units'].sum())}")
+    print(f"\nSimulaciones con max death > {R_Q_COL} (quedan truncadas en el grid): "
+          f"{int(table['n_above'].sum())} de {int(table['n_units'].sum())}")
 
 
 def get_radii_by_group(df: pd.DataFrame, verbose: bool = True):
-    per_unit, table = diagnose_groups(df)
+    """Devuelve ({grupo: grid de radios}, {grupo: radio cuantil o NaN}, per_unit, group_table)."""
+    per_unit, table = compute_group_radii(df)
     if verbose:
         print_group_summary(table)
     radii_by_group = {
-        (r.adh_comb, r.celltype, int(r.dimension)): np.linspace(r.r_min, r.r_max, num=N_RADII_GRID)
+        (r.adh_comb, r.celltype, int(r.dimension)): np.linspace(r.r_min, r.r_grid_max, num=N_RADII_GRID)
         for r in table.itertuples()
     }
-    return radii_by_group, per_unit, table
+    r_q_by_group = {
+        (row["adh_comb"], row["celltype"], int(row["dimension"])): row[R_Q_COL]
+        for _, row in table.iterrows()
+    }
+    return radii_by_group, r_q_by_group, per_unit, table
 
 
 # ----------------------------------------------------------------------
@@ -321,37 +293,24 @@ def plot_hist_pooled(unit_values: pd.DataFrame, spec_name: str) -> None:
     plt.close(fig)
 
 
-def run_diagnostic(df: pd.DataFrame):
-    radii_by_group, per_unit_max, table = get_radii_by_group(df, verbose=True)
-    per_unit_min = unit_min_birth(df)
-
-    per_unit_max.to_csv(UNIT_MAX_CSV, index=False)
-    per_unit_min.to_csv(UNIT_MIN_CSV, index=False)
-    table.to_csv(GROUP_TABLE_CSV, index=False)
-    pd.DataFrame(
-        [(a, c, d, i, r) for (a, c, d), radii in radii_by_group.items()
-         for i, r in enumerate(radii)],
-        columns=GROUP_COLS + ["radius_idx", "radius"],
-    ).to_csv(RADII_CSV, index=False)
-    print(f"\nGuardado: {UNIT_MAX_CSV.name}, {UNIT_MIN_CSV.name}, "
-          f"{GROUP_TABLE_CSV.name}, {RADII_CSV.name}")
-
-    unit_values = {"maxdeath": per_unit_max, "minbirth": per_unit_min}
+def run_diagnostic(df: pd.DataFrame) -> None:
+    _, _, per_unit_max, _ = get_radii_by_group(df, verbose=True)
+    unit_values = {"maxdeath": per_unit_max, "minbirth": unit_min_birth(df)}
     for spec_name, values in unit_values.items():
         plot_hist_by_group(values, spec_name)
         plot_hist_pooled(values, spec_name)
-    return radii_by_group, table
 
 
 # ----------------------------------------------------------------------
 # BETTI
 # ----------------------------------------------------------------------
-def compute_betti(df: pd.DataFrame, radii_by_group: dict) -> pd.DataFrame:
+def compute_betti(df: pd.DataFrame, radii_by_group: dict, r_q_by_group: dict) -> pd.DataFrame:
     """
     Betti(r) = # features con birth <= r < death, por (unidad, dimensión), con el
     grid de radios del grupo (adh_comb, celltype, dimension) de cada unidad.
     Las combinaciones unidad x dimensión sin features (p.ej. sims sin H1) se
-    rellenan con Betti = 0 en todos los radios.
+    rellenan con Betti = 0 en todos los radios. La columna R_Q_COL es el radio
+    cuantil del grupo (NA si el grupo no tiene ningún feature con death finito).
     """
     df = df.reset_index(drop=True)
     units = df[UNIT_COLS + ["morphospace_type"]].drop_duplicates()
@@ -391,6 +350,7 @@ def compute_betti(df: pd.DataFrame, radii_by_group: dict) -> pd.DataFrame:
                  .iloc[np.tile(np.arange(n_g), len(radii))].reset_index(drop=True))
         block["Betti"] = betti.ravel()
         block["radius"] = np.repeat(radii, n_g)
+        block[R_Q_COL] = r_q_by_group[gkey]
         blocks.append(block)
 
         if n_done % 100 == 0:
@@ -409,23 +369,24 @@ def check_group_sizes(betti_df: pd.DataFrame) -> None:
         print(sizes[~ok].head(20).to_string())
 
 
-def load_betti(force_recompute: bool = False) -> pd.DataFrame:
-    if BETTI_CSV.exists() and not (RECOMPUTE_BETTI or force_recompute):
-        print(f"Cargando Betti existente: {BETTI_CSV}\n"
-              f"  (si es de una corrida anterior con otro esquema de grids, o con otra "
-              f"config, usa RECOMPUTE_BETTI = True)")
-        betti_df = pd.read_csv(BETTI_CSV, dtype={"adh_comb": str, "sim_name": str,
-                                                  "celltype": str, "morphospace_type": str})
-    else:
-        bd = load_birth_death()
-        radii_by_group, _, _ = get_radii_by_group(bd, verbose=True)
-        betti_df = compute_betti(bd, radii_by_group)
-        BETTI_CSV.parent.mkdir(parents=True, exist_ok=True)
-        betti_df.to_csv(BETTI_CSV, index=False)
-        print(f"Guardado: {BETTI_CSV}")
-
+def compute_and_save_betti() -> pd.DataFrame:
+    """Calcula Betti desde birth_death.csv y lo guarda en BETTI_CSV (siempre recalcula)."""
+    bd = load_birth_death()
+    radii_by_group, r_q_by_group, _, _ = get_radii_by_group(bd, verbose=True)
+    betti_df = compute_betti(bd, radii_by_group, r_q_by_group)
     print(betti_df.shape)
     check_group_sizes(betti_df)
+    BETTI_CSV.parent.mkdir(parents=True, exist_ok=True)
+    betti_df.to_csv(BETTI_CSV, index=False, na_rep=NA_REP)
+    print(f"Guardado: {BETTI_CSV}")
+    return betti_df
+
+
+def read_betti() -> pd.DataFrame:
+    """Lee BETTI_CSV (generado con `python betti_pipeline.py compute`) para graficar."""
+    betti_df = pd.read_csv(BETTI_CSV, dtype={"adh_comb": str, "sim_name": str,
+                                              "celltype": str, "morphospace_type": str})
+    print(f"{BETTI_CSV.name}: {betti_df.shape}")
     betti_df["celltype-dimension"] = (betti_df["celltype"].astype(str) + "-"
                                       + betti_df["dimension"].astype(str))
     return betti_df
@@ -450,4 +411,4 @@ if __name__ == "__main__":
     if args.action == "diagnose":
         run_diagnostic(load_birth_death())
     else:
-        load_betti(force_recompute=True)
+        compute_and_save_betti()
