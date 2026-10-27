@@ -11,8 +11,10 @@ Pasos:
      de esa combinación (~200 unidades), se calcula r_q99: el radio en el que el 99% de las
      sims del grupo ya terminó su actividad (cuantil RADIUS_QUANTILE del max death finito
      por simulación)
-  3. Un grid de radios (linspace) por grupo: de su birth mínimo a su r_q99. Homo y hetero
-     comparten el grid dentro del grupo para poder compararse radio a radio
+  3. Un grid de radios por grupo: 0, RADIUS_STEP, 2*RADIUS_STEP, ... hasta cubrir su r_q99
+     (el último radio es el primer múltiplo de RADIUS_STEP >= r_q99). Todos los grupos
+     comparten el mismo paso y origen; homo y hetero comparten el grid dentro del grupo
+     para poder compararse radio a radio
   4. Curva de Betti por (adh_comb, sim_name, celltype, dimension), evaluada en el grid de
      SU grupo; la columna r_q<cuantil> (r_q99 con RADIUS_QUANTILE = 0.99) indica el radio
      cuantil de cada grupo; vale NA en los grupos sin ningún feature con death finito
@@ -35,8 +37,8 @@ from pathlib import Path
 # ----------------------------------------------------------------------
 BASE_DIR = Path("/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5")
 BIRTH_DEATH_CSV = BASE_DIR / "birth_death.csv"
-BETTI_CSV = BASE_DIR / "bettifrombd.csv"
-FIG_DIR = Path("/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5")
+BETTI_CSV = BASE_DIR / "bettifrombd_05radii.csv"
+FIG_DIR = Path("/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5/radii0_5")
 
 # ----------------------------------------------------------------------
 # CONFIG: columnas y estructura esperada
@@ -49,7 +51,7 @@ EXPECTED_SIMS_PER_GROUP = 100  # sims por (adh_comb, morphospace_type, celltype,
 # ----------------------------------------------------------------------
 # CONFIG: grid de radios (se aplica a cada grupo por separado)
 # ----------------------------------------------------------------------
-N_RADII_GRID = 100
+RADIUS_STEP = 0.5       # paso del grid: 0, 0.5, 1, 1.5, ... hasta cubrir r_max del grupo
 RADIUS_QUANTILE = 0.99  # r_max del grupo = este cuantil del max death por simulación
 # nombre de la columna con el radio cuantil de cada grupo en bettifrombd.csv: depende de
 # RADIUS_QUANTILE (0.99 -> r_q99, 0.95 -> r_q95, 0.995 -> r_q99_5)
@@ -128,10 +130,10 @@ def unit_min_birth(df: pd.DataFrame) -> pd.DataFrame:
 def compute_group_radii(df: pd.DataFrame):
     """Devuelve (per_unit, group_table). group_table tiene una fila por grupo
     (adh_comb, celltype, dimension) con:
-      r_min       birth mínimo del grupo (inicio del grid)
       R_Q_COL     cuantil RADIUS_QUANTILE del max death por simulación del grupo;
                   NaN si el grupo no tiene ningún feature con death finito
-      r_grid_max  fin del grid (= R_Q_COL; en grupos sin features, un valor de relleno)
+      r_grid_max  radio hasta el que se cubre el grid (= R_Q_COL; en grupos sin
+                  features, un valor de relleno)
     """
     per_unit = unit_max_death(df)
 
@@ -143,33 +145,25 @@ def compute_group_radii(df: pd.DataFrame):
              .assign(above=lambda t: t["max_death"] > t[R_Q_COL])
              .groupby(GROUP_COLS)["above"].sum().rename("n_above").reset_index())
     table = table.merge(above, on=GROUP_COLS)
-    r_min = df.groupby(GROUP_COLS)["birth"].min().rename("r_min").reset_index()
-    table = table.merge(r_min, on=GROUP_COLS, how="left")
     table["r_grid_max"] = table[R_Q_COL]
 
     # grupos que existen (adh_comb x celltype x dimensión) pero sin ningún death finito:
-    # no tienen cuantil (R_Q_COL = NA); su grid de relleno (mediana de su dimensión)
-    # sólo sirve para escribir sus filas con Betti = 0
+    # no tienen cuantil (R_Q_COL = NA); su grid de relleno (hasta la mediana de R_Q_COL
+    # de su dimensión) sólo sirve para escribir sus filas con Betti = 0
     expected = (df[["adh_comb", "celltype"]].drop_duplicates()
                 .merge(pd.DataFrame({"dimension": sorted(df["dimension"].unique())}), how="cross"))
     missing = expected.merge(table[GROUP_COLS], on=GROUP_COLS, how="left", indicator=True)
     missing = missing[missing["_merge"] == "left_only"].drop(columns="_merge")
     if not missing.empty:
-        fb = table.groupby("dimension")[["r_min", R_Q_COL]].median()
+        fb = table.groupby("dimension")[R_Q_COL].median()
         missing = missing.assign(
             n_units=0, n_above=0,
-            r_min=missing["dimension"].map(fb["r_min"]),
-            r_grid_max=missing["dimension"].map(fb[R_Q_COL]),
+            r_grid_max=missing["dimension"].map(fb),
         )
         print(f"\nWARNING: {len(missing)} grupo(s) sin features con death finito: {R_Q_COL} = NA, "
-              f"Betti = 0 en un grid de relleno (mediana de r_min y {R_Q_COL} de su dimensión):")
+              f"Betti = 0 en un grid de relleno (hasta la mediana de {R_Q_COL} de su dimensión):")
         print(missing[GROUP_COLS].head(20).to_string(index=False))
         table = pd.concat([table, missing], ignore_index=True)
-
-    bad = table[table["r_grid_max"] <= table["r_min"]]
-    if not bad.empty:
-        print(f"\nWARNING: {len(bad)} grupo(s) con fin de grid <= r_min (grid degenerado):")
-        print(bad[GROUP_COLS + ["r_min", "r_grid_max"]].head(20).to_string(index=False))
 
     return per_unit, table.sort_values(GROUP_COLS).reset_index(drop=True)
 
@@ -187,10 +181,17 @@ def print_group_summary(table: pd.DataFrame) -> None:
 
     print(f"\n{N_WORST_GROUPS_REPORTED} grupos con mayor {R_Q_COL}:")
     print(table.nlargest(N_WORST_GROUPS_REPORTED, R_Q_COL)
-          [GROUP_COLS + ["n_units", "r_min", R_Q_COL]].round(4).to_string(index=False))
+          [GROUP_COLS + ["n_units", R_Q_COL]].round(4).to_string(index=False))
 
     print(f"\nSimulaciones con max death > {R_Q_COL} (quedan truncadas en el grid): "
           f"{int(table['n_above'].sum())} de {int(table['n_units'].sum())}")
+
+
+def make_radii_grid(r_max: float) -> np.ndarray:
+    """0, RADIUS_STEP, 2*RADIUS_STEP, ... hasta el primer múltiplo de RADIUS_STEP >= r_max
+    (así el grid siempre cubre r_max). Se multiplica un entero por el paso, en vez de
+    acumular sumas, para evitar error de punto flotante."""
+    return np.arange(int(np.ceil(r_max / RADIUS_STEP)) + 1) * RADIUS_STEP
 
 
 def get_radii_by_group(df: pd.DataFrame, verbose: bool = True):
@@ -199,7 +200,7 @@ def get_radii_by_group(df: pd.DataFrame, verbose: bool = True):
     if verbose:
         print_group_summary(table)
     radii_by_group = {
-        (r.adh_comb, r.celltype, int(r.dimension)): np.linspace(r.r_min, r.r_grid_max, num=N_RADII_GRID)
+        (r.adh_comb, r.celltype, int(r.dimension)): make_radii_grid(r.r_grid_max)
         for r in table.itertuples()
     }
     r_q_by_group = {

@@ -7,10 +7,11 @@ Plots de Betti vs radio (1 figura por adh_comb):
 
   scatter : radius vs Betti, 1 panel por celltype-dimension
   hist    : histogramas de Betti a radios adaptativos
-  boxplot : boxplots a lo largo de los radios (selección uniforme por valor y por rango)
+  boxplot : boxplots a lo largo de los radios (N_RADII_BOX radios equiespaciados del grid)
 
 Requiere bettifrombd.csv (python betti_pipeline.py compute).
-Cada grupo (adh_comb, celltype, dimension) tiene su propio grid de radios (ver betti_pipeline.py);
+Cada grupo (adh_comb, celltype, dimension) tiene su propio grid de radios 0, 0.5, 1, ... hasta su r_q99
+(ver betti_pipeline.py);
 homo y hetero comparten el grid dentro de cada panel.
 """
 import argparse
@@ -189,27 +190,9 @@ def plot_hist(betti_df, adh_categories, ctdim_categories):
 # ======================================================================
 # BOXPLOTS
 # ======================================================================
-def get_value_uniform_radii(df, n=N_RADII_BOX):
-    """n radios equiespaciados en [min, max], ajustados al radio presente más cercano."""
-    radii = np.sort(df["radius"].unique())
-    if len(radii) <= n:
-        return radii.tolist()
-
-    targets = np.linspace(radii.min(), radii.max(), n)
-    idx = np.clip(np.searchsorted(radii, targets), 0, len(radii) - 1)
-
-    # searchsorted da el punto de inserción: comprobar si el vecino izquierdo está más cerca
-    for i, t in enumerate(targets):
-        j = idx[i]
-        if j > 0 and abs(radii[j - 1] - t) < abs(radii[j] - t):
-            idx[i] = j - 1
-
-    idx = sorted(set(idx))
-    return radii[idx].tolist()
-
-
-def get_rank_uniform_radii(df, n=N_RADII_BOX):
-    """n radios equiespaciados por posición entre los radios únicos presentes."""
+def get_box_radii(df, n=N_RADII_BOX):
+    """n radios equiespaciados por posición entre los radios únicos presentes
+    (el grid ya es uniforme, así que equivale a equiespaciarlos por valor)."""
     radii = np.sort(df["radius"].unique())
     if len(radii) <= n:
         return radii.tolist()
@@ -219,67 +202,59 @@ def get_rank_uniform_radii(df, n=N_RADII_BOX):
     return radii[idx].tolist()
 
 
-# (etiqueta en el nombre del archivo, función selectora)
-BOX_VARIANTS = [
-    ("valu", get_value_uniform_radii),
-    ("ranku", get_rank_uniform_radii),
-]
-
-
 def plot_boxplot(betti_df, adh_categories, ctdim_categories):
     n_rows = len(ctdim_categories)
 
-    for tag, selector in BOX_VARIANTS:
-        for adh in adh_categories:
-            adh_subset = betti_df[betti_df["adh_comb"] == adh]
+    for adh in adh_categories:
+        adh_subset = betti_df[betti_df["adh_comb"] == adh]
 
-            fig, axes = plt.subplots(
-                nrows=n_rows, ncols=1,
-                figsize=(BOX_PANEL_WIDTH, BOX_PANEL_HEIGHT * n_rows),
-                squeeze=False,
+        fig, axes = plt.subplots(
+            nrows=n_rows, ncols=1,
+            figsize=(BOX_PANEL_WIDTH, BOX_PANEL_HEIGHT * n_rows),
+            squeeze=False,
+        )
+        axes = axes.ravel()
+
+        legend_handles, legend_labels = None, None
+
+        for row, ctdim in enumerate(ctdim_categories):
+            ax = axes[row]
+            ctd_subset = adh_subset[adh_subset["celltype-dimension"] == ctdim]
+
+            radii_to_plot = get_box_radii(ctd_subset)
+            plot_subset = ctd_subset[ctd_subset["radius"].isin(radii_to_plot)]
+
+            sns.boxplot(
+                data=plot_subset, x="radius", y="Betti",
+                hue="morphospace_type", palette=bp.PALETTE,
+                order=radii_to_plot, hue_order=HUE_ORDER,
+                width=0.7, fliersize=2, ax=ax,
             )
-            axes = axes.ravel()
 
-            legend_handles, legend_labels = None, None
+            ax.set_ylabel(f"{ctdim}\nBetti", fontsize=9)
+            ax.set_xlabel("")
+            ax.grid(True, axis="y", alpha=0.3)
+            ax.set_xticks(range(len(radii_to_plot)))
+            ax.set_xticklabels([f"{r:.1f}" for r in radii_to_plot],
+                               rotation=45, ha="right", fontsize=8)
 
-            for row, ctdim in enumerate(ctdim_categories):
-                ax = axes[row]
-                ctd_subset = adh_subset[adh_subset["celltype-dimension"] == ctdim]
+            legend = ax.get_legend()
+            if legend is not None:
+                legend_handles = legend.legend_handles
+                legend_labels = [t.get_text() for t in legend.get_texts()]
+                legend.remove()
 
-                radii_to_plot = selector(ctd_subset)
-                plot_subset = ctd_subset[ctd_subset["radius"].isin(radii_to_plot)]
+            if row == n_rows - 1:
+                ax.set_xlabel("radius")
 
-                sns.boxplot(
-                    data=plot_subset, x="radius", y="Betti",
-                    hue="morphospace_type", palette=bp.PALETTE,
-                    order=radii_to_plot, hue_order=HUE_ORDER,
-                    width=0.7, fliersize=2, ax=ax,
-                )
+        if legend_handles is not None:
+            fig.legend(legend_handles, legend_labels, loc="upper center",
+                       ncol=2, bbox_to_anchor=(0.5, 1.01))
 
-                ax.set_ylabel(f"{ctdim}\nBetti", fontsize=9)
-                ax.set_xlabel("")
-                ax.grid(True, axis="y", alpha=0.3)
-                ax.set_xticks(range(len(radii_to_plot)))
-                ax.set_xticklabels([f"{r:.1f}" for r in radii_to_plot],
-                                   rotation=45, ha="right", fontsize=8)
-
-                legend = ax.get_legend()
-                if legend is not None:
-                    legend_handles = legend.legend_handles
-                    legend_labels = [t.get_text() for t in legend.get_texts()]
-                    legend.remove()
-
-                if row == n_rows - 1:
-                    ax.set_xlabel("radius")
-
-            if legend_handles is not None:
-                fig.legend(legend_handles, legend_labels, loc="upper center",
-                           ncol=2, bbox_to_anchor=(0.5, 1.01))
-
-            fig.suptitle(f"Betti boxplots across radii ({adh})", y=1.02)
-            fig.tight_layout()
-            bp.save_fig(fig, f"radiivsBetti_boxplot_{tag}_{adh}.png")
-            plt.close(fig)
+        fig.suptitle(f"Betti boxplots across radii ({adh})", y=1.02)
+        fig.tight_layout()
+        bp.save_fig(fig, f"radiivsBetti_boxplot_{adh}.png")
+        plt.close(fig)
 
 
 # ======================================================================
