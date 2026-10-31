@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import pandas as pd
 
 
-mw_results_samemean_distances = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/6_heritability_distances/mw_results.csv')
+mw_results_samemean_distances = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/6_heritability_distances/25adhcombs/mw_results.csv')
 
 heritability_combs = [[1, 1, 1], [100, 1, 1], [1, 100, 1], [100, 100, 1], [1, 1, 100], [100, 1, 100], [1, 100, 100], [100, 100, 100],
               [17, 17, 17], [83, 17, 17], [17, 83, 17], [83, 83, 17], [17, 17, 83], [83, 17, 83], [17, 83, 83], [83, 83, 83],
