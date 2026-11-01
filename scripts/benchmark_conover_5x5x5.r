@@ -6,7 +6,7 @@ suppressPackageStartupMessages({
 })
 
 # ============================== CONFIG ==============================
-DEFAULT_INPUT_CSV <- "/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/bettifrombd.csv"
+DEFAULT_INPUT_CSV <- "/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/bettifrombd_05radii_rmax.csv"
 
 GROUP_COLS  <- c("adh_comb", "celltype", "dimension", "radius")
 VALUE_COLS  <- c("morphospace_type", "Betti")
@@ -15,7 +15,7 @@ ALTERNATIVE <- "less"
 N_BENCH     <- 300                 # grupos aleatorios a medir
 N_WARMUP    <- 5                   # grupos de calentamiento (no cuentan)
 SEED        <- 42                  # semilla para elegir los grupos y para el Monte Carlo
-CORES_TO_ESTIMATE <- c(1, 4, 8, 16)  # escenarios para estimar el tiempo en paralelo ideal
+CORES_TO_ESTIMATE <- c(1, 8, 14, 16)  # escenarios para estimar el tiempo en paralelo ideal
 # ====================================================================
 
 args <- commandArgs(trailingOnly = TRUE)

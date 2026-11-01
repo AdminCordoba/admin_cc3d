@@ -14,8 +14,8 @@ panels (X-0, X-1, A-0, A-1, B-0, B-1), plotting p_value vs radius, colored
 by significance category.
 """
 
-INPUT_CSV = "/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5/radii0_5/conover_results.csv" 
-OUTPUT_DIR = "/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5/radii0_5/"
+INPUT_CSV = "/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5/radii0_5_rmax/conover_results.csv" 
+OUTPUT_DIR = "/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5/radii0_5_rmax/"
 
 # Fixed panel order: (celltype, dimension) pairs, left to right
 PANEL_ORDER = [

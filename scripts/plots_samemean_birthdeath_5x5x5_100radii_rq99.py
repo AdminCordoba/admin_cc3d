@@ -22,7 +22,7 @@ import numpy as np
 import seaborn as sns
 from matplotlib.patches import Patch
 
-import scripts.compute_betti_from_birthdeath_samemean_5x5x5_100radii as bp
+import scripts.compute_betti_from_birthdeath_samemean_5x5x5_100radii_rq99 as bp
 
 # ----------------------------------------------------------------------
 # CONFIG: scatter

@@ -9,9 +9,9 @@ Plots de Betti vs radio (1 figura por adh_comb):
   hist    : histogramas de Betti a radios adaptativos
   boxplot : boxplots a lo largo de los radios (N_RADII_BOX radios equiespaciados del grid)
 
-Requiere bettifrombd.csv (python betti_pipeline.py compute).
-Cada grupo (adh_comb, celltype, dimension) tiene su propio grid de radios 0, 0.5, 1, ... hasta su r_q99
-(ver betti_pipeline.py);
+Requiere el CSV de Betti generado por el pipeline (python betti_pipeline.py compute).
+Cada grupo (adh_comb, celltype, dimension) tiene su propio grid de radios 0, 0.5, 1, ... hasta
+cubrir su radio máximo de muerte (columna r_max_death; ver betti_pipeline.py);
 homo y hetero comparten el grid dentro de cada panel.
 """
 import argparse
@@ -20,6 +20,7 @@ import matplotlib
 matplotlib.use("Agg")  # headless rendering
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 import seaborn as sns
 from matplotlib.patches import Patch
 
@@ -47,6 +48,19 @@ N_RADII_BOX = 20
 BOX_PANEL_WIDTH = 14
 BOX_PANEL_HEIGHT = 3
 HUE_ORDER = ["homo", "hetero"]
+
+
+# ======================================================================
+# CARGA
+# ======================================================================
+def read_betti():
+    """Lee bp.BETTI_CSV (generado con `python betti_pipeline.py compute`)."""
+    betti_df = pd.read_csv(bp.BETTI_CSV, dtype={"adh_comb": str, "sim_name": str,
+                                                "celltype": str, "morphospace_type": str})
+    print(f"{bp.BETTI_CSV.name}: {betti_df.shape}")
+    betti_df["celltype-dimension"] = (betti_df["celltype"].astype(str) + "-"
+                                      + betti_df["dimension"].astype(str))
+    return betti_df
 
 
 # ======================================================================
@@ -265,12 +279,13 @@ PLOTS = {"scatter": plot_scatter, "hist": plot_hist, "boxplot": plot_boxplot}
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("plots", nargs="*", choices=list(PLOTS) + [],
+    parser.add_argument("plots", nargs="*", choices=list(PLOTS),
                         help="tipos a generar (por defecto, todos)")
     args = parser.parse_args()
 
-    betti_df = bp.read_betti()
-    adh_categories, ctdim_categories = bp.get_categories(betti_df)
+    betti_df = read_betti()
+    adh_categories = sorted(betti_df["adh_comb"].unique())
+    ctdim_categories = sorted(betti_df["celltype-dimension"].unique())
 
     for name in (args.plots or list(PLOTS)):
         print(f"\n--- {name} ---")

@@ -8,8 +8,8 @@ suppressPackageStartupMessages({
 
 # ============================== CONFIG ==============================
 # Cada valor puede sobreescribirse con una variable de entorno (las pone el .slurm).
-INPUT_CSV  <- Sys.getenv("CONOVER_INPUT",  "/scratch/jessicac/conover_5x5x5/input/bettifrombd.csv")
-OUTPUT_DIR <- Sys.getenv("CONOVER_OUTDIR", "/scratch/jessicac/conover_5x5x5/output")
+INPUT_CSV  <- Sys.getenv("CONOVER_INPUT",  "/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/bettifrombd_05radii_rmax.csv")
+OUTPUT_DIR <- Sys.getenv("CONOVER_OUTDIR", "/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5/radii0_5_rmax/conover_results")
 
 GROUP_COLS  <- c("adh_comb", "celltype", "dimension", "radius")
 VALUE_COLS  <- c("morphospace_type", "Betti")
