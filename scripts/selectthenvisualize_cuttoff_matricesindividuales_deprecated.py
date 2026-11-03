@@ -42,7 +42,7 @@ import pandas as pd
 # =============================================================================
 
 # --- Paths -------------------------------------------------------------------
-SUMMARY_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/clusters_k12_summary_individuales.csv"
+SUMMARY_CSV = "/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/clusters_k4_summary_individuales.csv"
 # Folders searched for the VTKs (all are indexed together).
 INPUT_DIRS = [
     "/home/adminc/Documents/admin_cc3d/Output/11x11_morphospaces/homo_morphospaces/"
