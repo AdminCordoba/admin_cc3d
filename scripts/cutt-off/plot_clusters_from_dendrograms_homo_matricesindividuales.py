@@ -62,7 +62,7 @@ FILE_PATTERN = re.compile(
 EXPECTED_CLUSTERINGS = 240                    # solo para avisar si no coincide
 
 # --- Corte -----------------------------------------------------------------------
-N_CLUSTERS = 4
+N_CLUSTERS = 6
 
 # --- Muestreo --------------------------------------------------------------------
 LARGE_CLUSTER_THRESHOLD = 200    # clusters con MAS de esto se submuestrean
