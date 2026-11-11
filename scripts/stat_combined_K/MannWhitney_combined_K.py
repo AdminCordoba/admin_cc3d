@@ -7,6 +7,7 @@ from scipy.stats import mannwhitneyu
 import matplotlib.ticker as ticker
 import matplotlib.colors as mcolors
 import numpy as np
+import os
 
 # Evaluation of morphogenetic potential
 
@@ -22,42 +23,21 @@ print(combined_K['K'].dtype)
 print(combined_K['K'].unique())
 print(combined_K.isna().any().any())
 
-## Split dataframe by combinations of data (X-dim0, X-dim1, A-dim0, A-dim1, B-dim0, B-dim1)
-comb_K_X_dim0 = combined_K.query("celltype == 'X' and dim == 'dim0' and linkage == 'average'")
-# print(comb_K_X_dim0.head())
-# print(comb_K_X_dim0.shape)
+## Linkage methods to analyse (each one gets the same pipeline and its own output folder)
+LINKAGES = sorted(combined_K['linkage'].unique())   # ['average', 'complete', 'single', 'ward']
 
-comb_K_X_dim1 = combined_K.query("celltype == 'X' and dim == 'dim1' and linkage == 'average'")
-# print(comb_K_X_dim1.head())
-# print(comb_K_X_dim1.shape)
-
-comb_K_A_dim0 = combined_K.query("celltype == 'A' and dim == 'dim0' and linkage == 'average'")
-# print(comb_K_A_dim0.head())
-# print(comb_K_A_dim0.shape)
-
-comb_K_A_dim1 = combined_K.query("celltype == 'A' and dim == 'dim1' and linkage == 'average'")
-# print(comb_K_A_dim1.head())
-# print(comb_K_A_dim1.shape)
-
-comb_K_B_dim0 = combined_K.query("celltype == 'B' and dim == 'dim0' and linkage == 'average'")
-# print(comb_K_B_dim0.head())
-# print(comb_K_B_dim0.shape)
-
-comb_K_B_dim1 = combined_K.query("celltype == 'B' and dim == 'dim1' and linkage == 'average'")
-# print(comb_K_B_dim1.head())
-# print(comb_K_B_dim1.shape)
-
-dataframes = {
-    'X-dim0': comb_K_X_dim0,
-    'X-dim1': comb_K_X_dim1,
-    'A-dim0': comb_K_A_dim0,
-    'A-dim1': comb_K_A_dim1,
-    'B-dim0': comb_K_B_dim0,
-    'B-dim1': comb_K_B_dim1
-}
+## Split dataframe by combinations of data (X-dim0, X-dim1, A-dim0, A-dim1, B-dim0, B-dim1) for one linkage
+def split_by_combination(df, linkage):
+    """Return {'X-dim0': ..., 'X-dim1': ..., ..., 'B-dim1': ...} filtered by `linkage`."""
+    dfs = {}
+    for celltype in ['X', 'A', 'B']:
+        for dim in ['dim0', 'dim1']:
+            dfs[f'{celltype}-{dim}'] = df.query(
+                "celltype == @celltype and dim == @dim and linkage == @linkage")
+    return dfs
 
 ## Figure configurations
-base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/1_combined_K/'
+BASE_PATH = '/home/adminc/Documents/admin_cc3d/Figures/stats/1_combined_K/'   # one subfolder per linkage
 
 FIGSIZE = (12, 7)
 DPI = 300
@@ -75,6 +55,7 @@ MARKER_EDGE_WIDTH = 0.01
 
 XLABEL = 'Bifurcation points'
 YLABEL = 'Number of clusters'
+YLABEL_RATIO = 'Ratio'
 TITLE_FONTSIZE = 12
 LABEL_FONTSIZE = 12
 
@@ -179,16 +160,6 @@ def plot_Kvsclusters(dfs, title, save_path, color_homo, color_hetero, label_homo
     plt.close(fig)
     print(f'Saved: {save_path}')
 
-plot_Kvsclusters(
-    dfs=dataframes,
-    title='Number of clusters along bifurcation points',
-    save_path=base_path + 'global_scatter.png',
-    color_homo=COLOR_HOMO,
-    color_hetero=COLOR_HETERO,
-    label_homo=LABEL_HOMO,
-    label_hetero=LABEL_HETERO
-)
-
 
 ## Scatterplots ratios heterogeneous/homogeneous
 COLOR_RATIO = 'darkorange'
@@ -198,16 +169,7 @@ REFERENCE_LINE_COLOR = 'gray'
 REFERENCE_LINE_STYLE = '--'
 REFERENCE_LINE_WIDTH = 0.8
 
-XLABEL = 'Bifurcation points'
-YLABEL = 'Ratio'
-TITLE = 'Heterogeneous/Homogeneous cluster ratio along bifurcation points'
-TITLE_FONTSIZE = 12
-LABEL_FONTSIZE = 12
-
-def darken(color, factor=EDGE_DARKEN):
-    """Return a darker shade of `color` by scaling its RGB channels."""
-    r, g, b = mcolors.to_rgb(color)
-    return (r * factor, g * factor, b * factor)
+RATIO_TITLE = 'Heterogeneous/Homogeneous cluster ratio along bifurcation points'
 
 def compute_ratio(df):
     """hetero/homo quotient. Rows where clusters_homo == 0 become NaN (not plotted)."""
@@ -224,7 +186,7 @@ def draw_ratio_panel(ax, df, title):
     ax.set_title(title, fontsize=TITLE_FONTSIZE)
     ax.grid(False)
 
-def plot_ratio(dfs, title):
+def plot_ratio(dfs, title, save_path):
     fig, axes = plt.subplots(nrows=2, ncols=3, figsize=FIGSIZE,
                              sharex=True, sharey=True, constrained_layout=True)
     axes_flat = axes.ravel('F')
@@ -233,17 +195,15 @@ def plot_ratio(dfs, title):
         draw_ratio_panel(ax, df, name)
 
     fig.supxlabel(XLABEL, fontsize=LABEL_FONTSIZE)
-    fig.supylabel(YLABEL, fontsize=LABEL_FONTSIZE)
+    fig.supylabel(YLABEL_RATIO, fontsize=LABEL_FONTSIZE)
     fig.suptitle(title)
 
-    fig.savefig(base_path + 'global_scatter_ratio.png', dpi=DPI, bbox_inches='tight')
+    fig.savefig(save_path, dpi=DPI, bbox_inches='tight')
     plt.close(fig)
-    print(f'Saved: {base_path + "global_scatter_ratio.png"}')
-
-plot_ratio(dfs=dataframes, title=TITLE)
+    print(f'Saved: {save_path}')
 
 
-'''
+
 ## Mann Whitney tests
 def mannwhitney_per_K(df, name):
     """
@@ -274,18 +234,6 @@ def mannwhitney_per_K(df, name):
 
     return pd.DataFrame(results)
 
-alldfs_results = []
-for name, df in dataframes.items():
-    result = mannwhitney_per_K(df, name)
-    alldfs_results.append(result)
-
-mw_results_combined_K = pd.concat(alldfs_results, ignore_index=True)
-mw_results_combined_K.to_csv(base_path + 'mw_combined_K.csv')
-
-mw_results_combined_K = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/mw_combined_K.csv', index_col=0)
-print(mw_results_combined_K.head())
-base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/combined_K/'
-
 def assign_category(p):
     if p <= 0.01:
         return '≤ 0.01'
@@ -294,32 +242,13 @@ def assign_category(p):
     else:
         return '> 0.05'
 
-mw_results_combined_K['significance'] = mw_results_combined_K['p_value'].apply(assign_category)
-
-# Plot Mann Whitney p-values
-mw_combK_Xdim0 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'X-dim0']
-mw_combK_Xdim1 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'X-dim1']
-mw_combK_Adim0 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'A-dim0']
-mw_combK_Adim1 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'A-dim1']
-mw_combK_Bdim0 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'B-dim0']
-mw_combK_Bdim1 = mw_results_combined_K[mw_results_combined_K['dataset'] == 'B-dim1']
-
-pvals_dfs = {
-    'X-dim0': mw_combK_Xdim0,
-    'X-dim1': mw_combK_Xdim1,
-    'A-dim0': mw_combK_Adim0,
-    'A-dim1': mw_combK_Adim1,
-    'B-dim0': mw_combK_Bdim0,
-    'B-dim1': mw_combK_Bdim1
-}
-
 pval_palette = {
     '≤ 0.01':          'red',
     '0.01 < p ≤ 0.05': 'orange',
     '> 0.05':          'steelblue'
 }
 
-def plot_pvals(dfs):
+def plot_pvals(dfs, out_dir, title_prefix=''):
     for name, df in dfs.items():
         fig, ax = plt.subplots(figsize=(8, 6))
         sns.scatterplot(data=df, x='K', y='p_value',
@@ -331,7 +260,7 @@ def plot_pvals(dfs):
         ax.axhline(y=0.05, color='orange', linestyle='--', linewidth=1)
         ax.axhline(y=0.01, color='red',    linestyle='--', linewidth=1)
         #ax.legend()
-        plt.title(name, fontsize=14, fontweight="bold")
+        plt.title(f'{title_prefix}{name}', fontsize=14, fontweight="bold")
         ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
         # ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
         ax.xaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
@@ -342,9 +271,53 @@ def plot_pvals(dfs):
         # for i, label in enumerate(ax.yaxis.get_ticklabels()):
         #     if i % 10 != 0: 
         #         label.set_visible(False)
-        plt.savefig(base_path + f'pval_{name}.png', dpi=150, bbox_inches='tight')
+        plt.savefig(out_dir + f'pval_{name}.png', dpi=150, bbox_inches='tight')
         plt.close()
-        print(f'Saved: pval_{name}.png')
+        print(f'Saved: {out_dir}pval_{name}.png')
 
-plot_pvals(dfs = pvals_dfs)
-'''
+
+## Run the full pipeline for every linkage method
+all_linkage_results = []
+
+for linkage in LINKAGES:
+    print(f'\n===== Linkage: {linkage} =====')
+    out_dir = os.path.join(BASE_PATH, linkage) + '/'
+    os.makedirs(out_dir, exist_ok=True)
+
+    dataframes = split_by_combination(combined_K, linkage)
+
+    # Scatterplots K vs clusters
+    plot_Kvsclusters(
+        dfs=dataframes,
+        title=f'Number of clusters along bifurcation points ({linkage} linkage)',
+        save_path=out_dir + 'global_scatter.png',
+        color_homo=COLOR_HOMO,
+        color_hetero=COLOR_HETERO,
+        label_homo=LABEL_HOMO,
+        label_hetero=LABEL_HETERO
+    )
+
+    # Scatterplots ratios heterogeneous/homogeneous
+    plot_ratio(dfs=dataframes,
+               title=f'{RATIO_TITLE} ({linkage} linkage)',
+               save_path=out_dir + 'global_scatter_ratio.png')
+
+    # Mann Whitney tests
+    mw_results = pd.concat([mannwhitney_per_K(df, name) for name, df in dataframes.items()],
+                           ignore_index=True)
+    mw_results.insert(0, 'linkage', linkage)
+    mw_results.to_csv(out_dir + 'mw_combined_K.csv')
+    print(mw_results.head())
+
+    mw_results['significance'] = mw_results['p_value'].apply(assign_category)
+    all_linkage_results.append(mw_results)
+
+    # Plot Mann Whitney p-values
+    pvals_dfs = {name: mw_results[mw_results['dataset'] == name] for name in dataframes}
+    plot_pvals(dfs=pvals_dfs, out_dir=out_dir, title_prefix=f'{linkage} - ')
+
+# All linkages together in a single table
+mw_all = pd.concat(all_linkage_results, ignore_index=True)
+mw_all.to_csv(os.path.join(BASE_PATH, 'mw_combined_K_all_linkages.csv'))
+print(f'Saved: {os.path.join(BASE_PATH, "mw_combined_K_all_linkages.csv")}')
+
