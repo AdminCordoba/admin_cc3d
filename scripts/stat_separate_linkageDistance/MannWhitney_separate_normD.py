@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import mannwhitneyu
 import matplotlib.ticker as ticker
+import os
 
 
 #######################################################
@@ -12,23 +13,12 @@ import matplotlib.ticker as ticker
 #######################################################
 
 #### Mann Whitney test for Overall morphospaces comparison - Separate-normalizedD dataset ####
-sep_normD_X_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/X-dim0_normalized.csv')
-sep_normD_X_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/X-dim1_normalized.csv')
-sep_normD_A_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/A-dim0_normalized.csv')
-sep_normD_A_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/A-dim1_normalized.csv')
-sep_normD_B_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/B-dim0_normalized.csv')
-sep_normD_B_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/B-dim1_normalized.csv')
-dataframes = {
-    'X-dim0': sep_normD_X_dim0,
-    'X-dim1': sep_normD_X_dim1,
-    'A-dim0': sep_normD_A_dim0,
-    'A-dim1': sep_normD_A_dim1,
-    'B-dim0': sep_normD_B_dim0,
-    'B-dim1': sep_normD_B_dim1,
-}
+data_path = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/'   # one subfolder per linkage
+LINKAGES = ['average', 'complete', 'single', 'ward']
+NAMES = ['X-dim0', 'X-dim1', 'A-dim0', 'A-dim1', 'B-dim0', 'B-dim1']
 
 ## Global histograms
-base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/separate_normD/'
+base_path = '/home/adminc/Documents/admin_cc3d/Figures/stats/3_separate_normD/'   # one subfolder per linkage
 my_palette = {
     'homo': 'dodgerblue',
     'hetero': 'limegreen'
@@ -112,13 +102,8 @@ def plot_Kvsclusters(dfs, title, save_path):
     plt.close()
     print(f'Saved: {save_path}')
 
-plot_Kvsclusters(
-    dfs=dataframes,
-    title='Global K vs clusters',
-    save_path=base_path + 'global_scatter_log.png'
-)
 
-'''
+
 ## Mann Whitney tests
 def mannwhitney_per_K(df, name):
     """
@@ -150,17 +135,6 @@ def mannwhitney_per_K(df, name):
 
     return pd.DataFrame(results)
 
-alldfs_results = []
-for name, df in dataframes.items():
-    result = mannwhitney_per_K(df, name)
-    alldfs_results.append(result)
-
-mw_results_separate_normD = pd.concat(alldfs_results, ignore_index=True)
-mw_results_separate_normD.to_csv(base_path + 'mw_separate_normD.csv')
-'''
-mw_results_separate_normD = pd.read_csv('/home/adminc/Documents/admin_cc3d/Figures/stats/separate_normD/mw_separate_normD.csv', index_col=0)
-print(mw_results_separate_normD.head())
-
 def assign_category(p):
     if p <= 0.01:
         return '≤ 0.01'
@@ -169,32 +143,13 @@ def assign_category(p):
     else:
         return '> 0.05'
 
-mw_results_separate_normD['significance'] = mw_results_separate_normD['p_value'].apply(assign_category)
-
-# Plot Mann Whitney p-values
-mw_sepnormD_Xdim0 = mw_results_separate_normD[mw_results_separate_normD['dataset'] == 'X-dim0']
-mw_sepnormD_Xdim1 = mw_results_separate_normD[mw_results_separate_normD['dataset'] == 'X-dim1']
-mw_sepnormD_Adim0 = mw_results_separate_normD[mw_results_separate_normD['dataset'] == 'A-dim0']
-mw_sepnormD_Adim1 = mw_results_separate_normD[mw_results_separate_normD['dataset'] == 'A-dim1']
-mw_sepnormD_Bdim0 = mw_results_separate_normD[mw_results_separate_normD['dataset'] == 'B-dim0']
-mw_sepnormD_Bdim1 = mw_results_separate_normD[mw_results_separate_normD['dataset'] == 'B-dim1']
-
-pvals_dfs = {
-    'X-dim0': mw_sepnormD_Xdim0,
-    'X-dim1': mw_sepnormD_Xdim1,
-    'A-dim0': mw_sepnormD_Adim0,
-    'A-dim1': mw_sepnormD_Adim1,
-    'B-dim0': mw_sepnormD_Bdim0,
-    'B-dim1': mw_sepnormD_Bdim1
-}
-
 pval_palette = {
     '≤ 0.01':          'red',
     '0.01 < p ≤ 0.05': 'orange',
     '> 0.05':          'steelblue'
 }
 
-def plot_pvals(dfs):
+def plot_pvals(dfs, out_dir, title_prefix=''):
     for name, df in dfs.items():
         fig, ax = plt.subplots(figsize=(8, 6))
         sns.scatterplot(data=df, x='normalized_distance', y='p_value', 
@@ -206,7 +161,7 @@ def plot_pvals(dfs):
         ax.axhline(y=0.05, color='orange', linestyle='--', linewidth=1)
         ax.axhline(y=0.01, color='red',    linestyle='--', linewidth=1)
         #ax.legend()
-        plt.title(name, fontsize=14, fontweight="bold")
+        plt.title(f'{title_prefix}{name}', fontsize=14, fontweight="bold")
         ax.xaxis.set_major_locator(ticker.MultipleLocator(5))
         # ax.yaxis.set_major_locator(ticker.MultipleLocator(0.01))
         ax.xaxis.set_major_formatter(ticker.FormatStrFormatter('%.2f'))
@@ -217,8 +172,44 @@ def plot_pvals(dfs):
         # for i, label in enumerate(ax.yaxis.get_ticklabels()):
         #     if i % 10 != 0: 
         #         label.set_visible(False)
-        plt.savefig(base_path + f'pval_log_{name}.png', dpi=150, bbox_inches='tight')
+        plt.savefig(out_dir + f'pval_log_{name}.png', dpi=150, bbox_inches='tight')
         plt.close()
-        print(f'Saved: pval_{name}.png')
+        print(f'Saved: {out_dir}pval_log_{name}.png')
 
-plot_pvals(dfs = pvals_dfs)
+
+## Run the full pipeline for every linkage method
+all_linkage_results = []
+
+for linkage in LINKAGES:
+    print(f'\n===== Linkage: {linkage} =====')
+    in_dir = os.path.join(data_path, linkage) + '/'
+    out_dir = os.path.join(base_path, linkage) + '/'
+    os.makedirs(out_dir, exist_ok=True)
+
+    dataframes = {name: pd.read_csv(in_dir + f'{name}_normalized.csv') for name in NAMES}
+
+    # Data visualization: K vs clusters
+    plot_Kvsclusters(
+        dfs=dataframes,
+        title=f'Global K vs clusters ({linkage} linkage)',
+        save_path=out_dir + 'global_scatter_log.png'
+    )
+
+    # Mann Whitney tests
+    mw_results = pd.concat([mannwhitney_per_K(df, name) for name, df in dataframes.items()],
+                           ignore_index=True)
+    mw_results.insert(0, 'linkage', linkage)
+    mw_results.to_csv(out_dir + 'mw_separate_normD.csv')
+    print(mw_results.head())
+
+    mw_results['significance'] = mw_results['p_value'].apply(assign_category)
+    all_linkage_results.append(mw_results)
+
+    # Plot Mann Whitney p-values
+    pvals_dfs = {name: mw_results[mw_results['dataset'] == name] for name in NAMES}
+    plot_pvals(dfs=pvals_dfs, out_dir=out_dir, title_prefix=f'{linkage} - ')
+
+# All linkages together in a single table
+mw_all = pd.concat(all_linkage_results, ignore_index=True)
+mw_all.to_csv(os.path.join(base_path, 'mw_separate_normD_all_linkages.csv'))
+print(f'Saved: {os.path.join(base_path, "mw_separate_normD_all_linkages.csv")}')

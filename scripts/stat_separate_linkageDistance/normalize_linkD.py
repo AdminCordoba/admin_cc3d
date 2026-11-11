@@ -1,25 +1,12 @@
 import pandas as pd
 import numpy as np
+import os
 
 # Normalize distances
 # for each dendrogram (morphospace) find first distance where clusters become 1, that distance make it 1, las otras dividirlas entre la distancia más grande
-sep_linkD_X_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/X-dim0.csv')
-sep_linkD_X_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/X-dim1.csv')
-sep_linkD_A_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/A-dim0.csv')
-sep_linkD_A_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/A-dim1.csv')
-sep_linkD_B_dim0 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/B-dim0.csv')
-sep_linkD_B_dim1 = pd.read_csv('/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/B-dim1.csv')
-dfs = {
-    'X-dim0': sep_linkD_X_dim0,
-    'X-dim1': sep_linkD_X_dim1,
-    'A-dim0': sep_linkD_A_dim0,
-    'A-dim1': sep_linkD_A_dim1,
-    'B-dim0': sep_linkD_B_dim0,
-    'B-dim1': sep_linkD_B_dim1,
-}
-
-are_there_distance_dups = [df['linkage_distance'].duplicated().any() for df in dfs.values()]
-print(are_there_distance_dups)
+base_path = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/'   # one subfolder per linkage
+LINKAGES = ['average', 'complete', 'single', 'ward']
+NAMES = ['X-dim0', 'X-dim1', 'A-dim0', 'A-dim1', 'B-dim0', 'B-dim1']
 
 def normalize_distance (df):
     df['normalized_distance'] = np.nan
@@ -36,8 +23,6 @@ def normalize_distance (df):
     return normalized_df
 
 
-base_path = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/separate_distance/'
-
 def completedf (df, save_path):
     print((df['normalized_distance'].value_counts()).unique())
     sorted_distances = sorted(df['normalized_distance'].unique())
@@ -45,9 +30,10 @@ def completedf (df, save_path):
     empty = pd.DataFrame(columns=morphospaces, index=sorted_distances)
     for s in sorted_distances:
         m = df.loc[df['normalized_distance'] == s, ['morphospace_id', 'clusters']]
-        m = m.values.flatten().tolist()
-
-        empty.loc[s, m[0]] = m[1]
+        # Several morphospaces can share a distance (all of them reach 1 cluster at normalized_distance = 1.0),
+        # so assign every morphospace present at this distance, not just the first one.
+        for morphospace, clusters in m.itertuples(index=False):
+            empty.loc[s, morphospace] = clusters
     empty.iloc[0] = empty.iloc[0].fillna(1331)
     empty = empty.ffill()
 
@@ -58,6 +44,15 @@ def completedf (df, save_path):
     df_complete.to_csv(save_path, index=False)
     print(df_complete)
 
-for name, df in dfs.items():
-    norm_df = normalize_distance(df)
-    completedf(norm_df, base_path + f'{name}_normalized.csv')
+## Run for every linkage method
+for linkage in LINKAGES:
+    print(f'\n===== Linkage: {linkage} =====')
+    out_dir = os.path.join(base_path, linkage) + '/'
+    dfs = {name: pd.read_csv(out_dir + f'{name}.csv') for name in NAMES}
+
+    are_there_distance_dups = [df['linkage_distance'].duplicated().any() for df in dfs.values()]
+    print(are_there_distance_dups)
+
+    for name, df in dfs.items():
+        norm_df = normalize_distance(df)
+        completedf(norm_df, out_dir + f'{name}_normalized.csv')
