@@ -18,3 +18,4 @@ Output/evol_test/evoltest_centroids.csv
 WhatsApp
 Output/**/*.tar.gz
 Output/tda_overallcomparison/kolmogorov_distances/*.parquet
+Figures/article_figures/figure1.svg
