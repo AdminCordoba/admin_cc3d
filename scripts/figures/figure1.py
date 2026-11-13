@@ -75,8 +75,8 @@ G_GRID = (2, 6)
 
 COLOR_HOMO = 'dodgerblue'
 COLOR_HETERO = 'limegreen'
-LABEL_HOMO = 'clusters_homo'
-LABEL_HETERO = 'clusters_hetero'
+LABEL_HOMO = 'Homogeneous'
+LABEL_HETERO = 'Heterogeneous'
 COLOR_RATIO = 'darkorange'
 
 # Cell-type colours (same as the cut-off render scripts)
@@ -119,7 +119,7 @@ LEGEND_MARKERSCALE = 1.5   # makes legend markers easier to see at small size
 
 XLABEL = 'Bifurcation points'
 YLABEL_CLUSTERS = 'Number of clusters'
-YLABEL_RATIO = 'hetero/homo'
+YLABEL_RATIO = 'Hetero/Homo ratio'
 
 PANEL_LABEL_POS = (0.0, 1.0)   # in subfigure coordinates (top-left corner)
 
