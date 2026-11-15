@@ -31,6 +31,7 @@ CELLTYPE = 'X'
 DIM = 'dim0'
 LINKAGE = 'average'
 
+
 # --- panel d: homogeneous, one sim per cluster of a specific clustering ---
 D_VTK_DIR = '/home/adminc/Documents/admin_cc3d/Output/11x11_morphospaces/homo_morphospaces/homo_11x11_040226'
 D_VTK_FILES = {
@@ -113,7 +114,7 @@ REFERENCE_LINE_WIDTH = 0.8
 
 LEGEND_MARKERSCALE = 1.5   # makes legend markers easier to see at small size
 
-XLABEL = 'Bifurcation points'
+XLABEL = 'Bifurcation points (K)'
 YLABEL_CLUSTERS = 'Number of clusters'
 YLABEL_RATIO = 'Hetero/Homo ratio'
 

@@ -37,7 +37,7 @@ from matplotlib.lines import Line2D
 CELLTYPE = 'X'
 DIST_DIMENSION = 'h0'       # label in matrix_distances.csv / mw_results.csv
 BETTI_DIMENSION = 0         # label in the Betti / Conover CSVs
-CTDIM_LABEL = 'X-dim0'      # shown in the figure instead of 'X-h0'
+CTDIM_LABEL = '$All 64 cells, H_0$'      # shown in the figure instead of 'X-h0'
 
 # --- panel a: same-mean distances ---
 DISTANCES_CSV = '/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/matrix_distances.csv'
@@ -362,7 +362,7 @@ def build_figure():
     add_panel_label(fig, axes['a'], 'a')
     add_panel_label(fig, first_b, 'b', dx=-0.075 if LABEL_B_ROWS else -0.03)
     b_mid = (first_b.get_position().x0 + last_b.get_position().x1) / 2
-    fig.text(b_mid, MARGINS['top'] + 0.03, f'{CTDIM_LABEL}, Betti numbers along radii',
+    fig.text(b_mid, MARGINS['top'] + 0.03, f'Betti numbers along radii: {CTDIM_LABEL}',
              ha='center', va='bottom', fontsize=TITLE_SIZE)
 
     # footer: group legend (left) and p-value colorbar (right)
