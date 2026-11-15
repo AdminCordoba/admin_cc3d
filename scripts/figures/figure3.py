@@ -46,7 +46,7 @@ MW_RESULTS_CSV = '/home/adminc/Documents/admin_cc3d/Figures/stats/6_heritability
 MW_TEST = f'homo < hetero ({COHORT_COMPARISON})'
 A_GROUPS = ['homo', 'hetero']   # top to bottom inside each row (morphospace_type)
 A_XLABEL = 'Distance'
-A_TITLE = '$All 64 cells, H_0$'
+A_TITLE = r'All 64 cells, $H_0$'
 FIG_TITLE = 'Parent-F1'   # figure-level title (all Figure 3 data are parent-f1); None = no title
 FIG_TITLE_SIZE = 10
 

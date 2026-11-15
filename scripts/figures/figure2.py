@@ -37,7 +37,7 @@ from matplotlib.lines import Line2D
 CELLTYPE = 'X'
 DIST_DIMENSION = 'h0'       # label in matrix_distances.csv / mw_results.csv
 BETTI_DIMENSION = 0         # label in the Betti / Conover CSVs
-CTDIM_LABEL = '$All 64 cells, H_0$'      # shown in the figure instead of 'X-h0'
+CTDIM_LABEL = r'All 64 cells, $H_0$'      # shown in the figure instead of 'X-h0'
 
 # --- panel a: same-mean distances ---
 DISTANCES_CSV = '/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/matrix_distances.csv'
