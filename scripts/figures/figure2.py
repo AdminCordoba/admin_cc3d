@@ -52,7 +52,7 @@ CONOVER_CSV = '/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_b
 B_GROUPS = ['homo', 'hetero']
 B_XLABEL = 'Betti'
 N_RADII_B = 4            # radius sub-panels shown
-B_RADII = None           # e.g. [4.5, 5.0, 5.5, 6.0] to fix them by hand; None = automatic
+B_RADII = [4.0, 4.5, 5.0, 5.5]           # e.g. [4.5, 5.0, 5.5, 6.0] to fix them by hand; None = automatic
 
 # --- error bars: 'sd' (spread of the distribution), 'sem' or 'ci95' ---
 ERROR_KIND = 'sd'

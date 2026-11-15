@@ -4,7 +4,7 @@ Figure 1.
 Layout (rows top to bottom):
     row 1:  a (schematic, empty for now) | b (K vs clusters) | c (hetero/homo ratio)
     row 2:  d (4 homogeneous sims, 2x2)  | e (6 heterogeneous sims, 2x3)
-    row 3:  f (8 homogeneous sims, 2x4)  | g (12 heterogeneous sims, 2x6)
+    row 3:  f (4 homogeneous sims, 2x2)  | g (12 heterogeneous sims, 3x4)
 
 Panels e and g pick, at random (seeded, so reproducible), one clustering from the
 hetero cut-off output, then N random clusters from it, then one random simulation
@@ -48,14 +48,10 @@ E_SEED = 1
 # --- panel f: homogeneous, one sim per cluster of a specific clustering ---
 F_VTK_DIR = D_VTK_DIR
 F_VTK_FILES = {
-    "f8": "sim_50_50_50_30500.vtk",
     "f7": "sim_60_70_70_30500.vtk",
-    "f6": "sim_50_60_1_30500.vtk",
-    "f5": "sim_1_20_80_30500.vtk",
     "f4": "sim_60_90_10_30500.vtk",
-    "f3": "sim_10_1_10_30500.vtk",
-    "f2": "sim_70_1_60_30500.vtk",
-    "f1": "sim_80_60_10_30500.vtk"
+    "f3": "sim_80_60_10_30500.vtk",
+    "f1": "sim_10_1_10_30500.vtk"
 }
 
 # --- panel g: heterogeneous, random selection from the homo8 cut-off clusters ---
@@ -70,8 +66,8 @@ HETERO_VTK_ROOT = Path('/home/adminc/Documents/admin_cc3d/Output/11x11_morphospa
 # --- tile grids (rows, cols) ---
 D_GRID = (2, 2)
 E_GRID = (2, 3)
-F_GRID = (2, 4)
-G_GRID = (2, 6)
+F_GRID = (2, 2)
+G_GRID = (3, 4)
 
 COLOR_HOMO = 'dodgerblue'
 COLOR_HETERO = 'limegreen'
@@ -94,11 +90,11 @@ TILE_CAPTION_SIZE = 6
 
 # Physical size (inches). 7.2 in ≈ 183 mm, a typical two-column width.
 FIG_WIDTH_IN = 7.2
-FIG_HEIGHT_IN = 8.2
-ROW_HEIGHT_RATIOS = [2.4, 3.0, 1.7]   # row 1 (a-c), row 2 (d-e), row 3 (f-g)
+FIG_HEIGHT_IN = 9.7
+ROW_HEIGHT_RATIOS = [2.4, 3.0, 3.0]   # row 1 (a-c), row 2 (d-e), row 3 (f-g)
 ROW1_WIDTH_RATIOS = [1, 1, 1]         # a, b, c
 ROW2_WIDTH_RATIOS = [D_GRID[1], E_GRID[1]]   # keeps tiles the same size within the row
-ROW3_WIDTH_RATIOS = [F_GRID[1], G_GRID[1]]
+ROW3_WIDTH_RATIOS = ROW2_WIDTH_RATIOS   # f as wide as d -> same tile size
 
 FONT_FAMILY = ['Arial', 'Helvetica', 'DejaVu Sans']  # first available
 FONT_SIZE = 8
