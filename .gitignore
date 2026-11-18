@@ -19,3 +19,5 @@ WhatsApp
 Output/**/*.tar.gz
 Output/tda_overallcomparison/kolmogorov_distances/*.parquet
 Figures/article_figures/figure1.svg
+Output/tda_heritability/5x5x5/*.parquet
+Figures/stats/7_heritability_topo_bd/5x5x5/bootstrap_varratio/bootstrap_varratio_replicate.csv
