@@ -6,9 +6,16 @@ Layout (one tall row; adh_comb on the shared y-axis, 125 rows):
        Per adh_comb, mean +- error of the homo and hetero parent-f1 distance
        distributions, plus a box coloured by the p-value of the Mann-Whitney test
        homo < hetero (parent-f1).
-    b: not available yet (analysis pending). With RESERVE_PANEL_B_SPACE = True the
-       figure keeps Figure 2's size and panel a keeps its exact position, so panel b
-       can be dropped in later without moving anything.
+    b: heritability of topological variability (B_CELLTYPE, H_B_DIMENSION), split into
+       radius sub-panels. Per adh_comb and radius, the mean over the 10 hetero replicates
+       of theta_hat +- SD across replicates, where
+           theta = log(Var(child|hetero) / Var(parent|hetero))
+                 - log(Var(child|homo)   / Var(parent|homo)),
+       plus a strip of 10 boxes = bootstrap p-value (H1: theta > 0) of each hetero
+       replicate. Results from
+       scripts/stat_heritability_topvar/bootstrap_varratio_heritability_5x5x5_byradius.py.
+       Only the N_RADII_B radii with the most tests with p < ALPHA_B are shown
+       (B_RANK_COL; over all adh_combs and replicates), unless B_RADII fixes them.
 
 matrix_distances.csv is ~21 GB (more than the available RAM), so it is streamed in
 blocks and reduced on the fly to running sums (count / sum / sum of squares) per
@@ -50,9 +57,23 @@ A_TITLE = r'All 64 cells, $H_0$'
 FIG_TITLE = 'Parent-F1'   # figure-level title (all Figure 3 data are parent-f1); None = no title
 FIG_TITLE_SIZE = 10
 
-# --- panel b placeholder ---
-RESERVE_PANEL_B_SPACE = True   # keep Figure 2's geometry (empty space where b will go)
-N_RADII_B = 4                  # radius sub-panels b will have (as in Figure 2)
+# --- panel b: bootstrap test of the variance ratio child/parent (theta) ---
+B_RESULTS_CSV = ('/home/adminc/Documents/admin_cc3d/Figures/stats/7_heritability_topo_bd/'
+                 '5x5x5/bootstrap_varratio/bootstrap_varratio_replicate.csv')
+B_CELLTYPE = 'A'
+B_DIMENSION = 0
+B_TITLE = r'Cell type A, $H_0$'
+B_HEADER = r'Heritability of variance: mean $\hat\theta$ over hetero replicates'
+B_XLABEL = r'$\hat\theta$'
+B_P_COL = 'p_value'      # p-value in the strips: 'p_value' (raw) or 'p_adj_bh'
+B_RANK_COL = 'p_value'   # p-value used to rank the radii
+ALPHA_B = 0.05
+N_RADII_B = 4            # radius sub-panels shown (the most significant radii)
+B_RADII = None           # e.g. [7.0, 7.5] to fix them by hand; None = automatic
+B_COLOR = '0.15'
+B_ZERO_LINE_COLOR = '0.45'
+B_MISSING_COLOR = '0.85' # boxes of untested groups (constant or near-constant Betti)
+LABEL_B_ROWS = True      # repeat the adh_comb labels at the left of panel b
 
 # --- error bars: 'sd' (spread of the distribution), 'sem' or 'ci95' ---
 ERROR_KIND = 'sd'
@@ -91,6 +112,7 @@ FIG_WIDTH_IN = 7.2
 FIG_HEIGHT_IN = 9.4
 DATA_W = 1.0
 PVAL_W = 0.09
+B_PVAL_W = 0.25          # 10-box strip of panel b
 GAP_PVAL = 0.03
 GAP_RADIUS = 0.14
 GAP_AB = 0.42
@@ -108,6 +130,7 @@ OUTPUT_BASENAME = str(OUTPUT_DIR / 'figure3')
 OUTPUT_FORMATS = ['pdf', 'svg', 'png']
 PNG_DPI = 600
 A_SUMMARY_CSV = OUTPUT_DIR / 'figure3_panel_a_summary.csv'
+B_SUMMARY_CSV = OUTPUT_DIR / 'figure3_panel_b_summary.csv'   # written (not cached): small
 FORCE_RECOMPUTE = False
 CSV_BLOCK_SIZE = 64 << 20   # bytes per streamed block
 # ==================================================
@@ -222,6 +245,33 @@ def load_panel_a():
     return summary, mw.set_index('adh_comb')['p_value']
 
 
+def load_panel_b():
+    """Per-replicate results of B_CELLTYPE / B_DIMENSION. Untested groups (status != 'ok')
+    get NaN theta / p-value. rep_idx = 0..9 inside each adh_comb (replicate ids are unique
+    across adh_combs)."""
+    cols = ['adh_comb', 'celltype', 'dimension', 'radius', 'morphospace_replicate', 'status',
+            'theta_hat', 'p_value', 'p_adj_bh']
+    df = pd.read_csv(B_RESULTS_CSV, usecols=cols,
+                     dtype={'adh_comb': str, 'celltype': str, 'morphospace_replicate': str})
+    df = df[(df['celltype'] == B_CELLTYPE) & (df['dimension'] == B_DIMENSION)].copy()
+    df.loc[~df['status'].eq('ok'), ['theta_hat', 'p_value', 'p_adj_bh']] = np.nan
+    df['rep_idx'] = (df.groupby('adh_comb')['morphospace_replicate']
+                     .rank(method='dense').astype(int) - 1)
+    return df
+
+
+def rank_radii_b(df):
+    """Number of tests with B_RANK_COL < ALPHA_B per radius (most significant first)."""
+    return ((df[B_RANK_COL] < ALPHA_B).groupby(df['radius']).sum()
+            .sort_values(ascending=False, kind='stable'))
+
+
+def summarise_b(df):
+    """Mean of theta_hat over the hetero replicates +- SD across replicates."""
+    g = df.groupby(['adh_comb', 'radius'])['theta_hat']
+    return pd.DataFrame({'mean': g.mean(), 'err': g.std(ddof=1), 'n_tested': g.count()}).reset_index()
+
+
 # =============================================================================
 # drawing (same helpers as Figure 2)
 # =============================================================================
@@ -283,16 +333,40 @@ def draw_pval_strip(ax, pvals, adh_order, cmap, norm):
         s.set_visible(False)
 
 
+def draw_theta_mean(ax, summary, adh_order):
+    """Mean theta_hat +- SD across hetero replicates, one bar per adh_comb."""
+    row = {a: i for i, a in enumerate(adh_order)}
+    d = summary.dropna(subset=['mean'])
+    ax.errorbar(d['mean'], d['adh_comb'].map(row), xerr=d['err'].fillna(0.0), fmt='o',
+                ms=MARKER_SIZE, color=B_COLOR, mec='none', elinewidth=ERR_LINEWIDTH,
+                capsize=CAPSIZE, zorder=2)
+    ax.axvline(0, color=B_ZERO_LINE_COLOR, lw=0.5, ls='--', zorder=1)
+    style_rows(ax, adh_order)
+
+
+def draw_rep_pval_strip(ax, df_r, adh_order, cmap, norm):
+    """One row of boxes per adh_comb, one box per hetero replicate (grey = not tested)."""
+    reps = list(range(int(df_r['rep_idx'].max()) + 1))
+    vals = log_p(df_r.pivot(index='adh_comb', columns='rep_idx', values=B_P_COL)
+                 .reindex(index=adh_order, columns=reps).to_numpy(dtype=float))
+    cmap = cmap.copy()
+    cmap.set_bad(B_MISSING_COLOR)
+    ax.pcolormesh(np.arange(len(reps) + 1), np.arange(len(adh_order) + 1) - 0.5,
+                  np.ma.masked_invalid(vals), cmap=cmap, norm=norm,
+                  edgecolors=PVAL_BOX_EDGE, linewidth=PVAL_BOX_EDGE_WIDTH * 0.7)
+    ax.set_ylim(len(adh_order) - 0.5, -0.5)
+    ax.set_xticks([])
+    ax.tick_params(axis='y', left=False, labelleft=False)
+    for s in ax.spines.values():
+        s.set_visible(False)
+
+
 def column_layout(n_sub_b):
-    """Width ratios for: [a_data, a_p, gapAB, (b_data, b_p, gapR) * n ...].
-    The b slots are only reserved (no axes drawn) until panel b exists."""
-    widths, roles = [DATA_W, GAP_PVAL, PVAL_W], ['a', None, 'a_p']
-    if n_sub_b:
-        widths.append(GAP_AB)
-        roles.append(None)
+    """Width ratios for: [a_data, a_p, gapAB, (b_data, b_p, gapR) * n ...]."""
+    widths, roles = [DATA_W, GAP_PVAL, PVAL_W, GAP_AB], ['a', None, 'a_p', None]
     for i in range(n_sub_b):
-        widths += [DATA_W, GAP_PVAL, PVAL_W]
-        roles += [None, None, None]
+        widths += [DATA_W, GAP_PVAL, B_PVAL_W]
+        roles += [f'b{i}', None, f'b{i}_p']
         if i < n_sub_b - 1:
             widths.append(GAP_RADIUS)
             roles.append(None)
@@ -307,7 +381,10 @@ def add_panel_label(fig, ax, letter, dx=-0.06):
 
 def add_group_legend(fig, x, y):
     handles = [Line2D([0], [0], marker='o', ls='-', lw=ERR_LINEWIDTH * 1.5, ms=3,
-                      color=GROUP_COLORS[g], label=GROUP_LABELS[g]) for g in A_GROUPS]
+                      color=GROUP_COLORS[g], label=f'{GROUP_LABELS[g]} (a)') for g in A_GROUPS]
+    handles.append(Line2D([0], [0], marker='o', ls='-', lw=ERR_LINEWIDTH * 1.5, ms=3,
+                          color=B_COLOR,
+                          label=r'mean $\hat\theta \pm$ SD across hetero replicates (b)'))
     fig.legend(handles=handles, loc='lower left', bbox_to_anchor=(x, y),
                ncol=len(handles), frameon=False, handlelength=1.4, handletextpad=0.3,
                columnspacing=1.2, borderaxespad=0)
@@ -321,18 +398,20 @@ def build_figure():
     if missing_p:
         print(f'WARNING: no Mann-Whitney p-value for {sorted(missing_p)}')
 
-    widths, roles = column_layout(N_RADII_B if RESERVE_PANEL_B_SPACE else 0)
-    if RESERVE_PANEL_B_SPACE:
-        fig_w, margins = FIG_WIDTH_IN, MARGINS
-    else:   # just panel a: shrink the figure, keeping panel a's physical size
-        full_w = sum(column_layout(N_RADII_B)[0])
-        frac = sum(widths) / full_w * (MARGINS['right'] - MARGINS['left'])
-        fig_w = FIG_WIDTH_IN * (frac + MARGINS['left'] + 0.04)
-        scale = FIG_WIDTH_IN / fig_w
-        margins = dict(MARGINS, left=MARGINS['left'] * scale,
-                       right=(MARGINS['left'] + frac) * scale)
-    fig = plt.figure(figsize=(fig_w, FIG_HEIGHT_IN))
-    gs = fig.add_gridspec(1, len(widths), width_ratios=widths, wspace=0, **margins)
+    df_b = load_panel_b()
+    missing_b = set(adh_order) - set(df_b['adh_comb'])
+    if missing_b:
+        raise ValueError(f'adh_combs missing from panel b data: {sorted(missing_b)}')
+    ranking = rank_radii_b(df_b)
+    radii = sorted(B_RADII if B_RADII is not None else ranking.index[:N_RADII_B].tolist())
+    print(f'Tests with {B_RANK_COL} < {ALPHA_B} per radius (panel b), top 8:')
+    print(ranking.head(8).to_string())
+    print(f'Radii shown in panel b: {radii}')
+    summary_b = summarise_b(df_b)
+
+    widths, roles = column_layout(len(radii))
+    fig = plt.figure(figsize=(FIG_WIDTH_IN, FIG_HEIGHT_IN))
+    gs = fig.add_gridspec(1, len(widths), width_ratios=widths, wspace=0, **MARGINS)
     axes = {r: fig.add_subplot(gs[0, i]) for i, r in enumerate(roles) if r is not None}
     cmap, norm = pval_cmap_and_norm()
 
@@ -345,21 +424,32 @@ def build_figure():
     draw_pval_strip(axes['a_p'], p_a, adh_order, cmap, norm)
     axes['a_p'].set_title('p', fontsize=FONT_SIZE - 1, style='italic')
 
+    # ---- b ----
+    for i, r in enumerate(radii):
+        ax = axes[f'b{i}']
+        draw_theta_mean(ax, summary_b[np.isclose(summary_b['radius'], r)], adh_order)
+        set_row_labels(ax, adh_order, show=(i == 0 and LABEL_B_ROWS))
+        ax.set_title(f'r = {r:g}')
+        ax.set_xlabel(B_XLABEL)
+        draw_rep_pval_strip(axes[f'b{i}_p'], df_b[np.isclose(df_b['radius'], r)],
+                            adh_order, cmap, norm)
+        axes[f'b{i}_p'].set_title('p', fontsize=FONT_SIZE - 1, style='italic')
+
+    # header: panel labels, figure title, panel b header
+    first_b, last_b = axes['b0'], axes[f'b{len(radii) - 1}_p']
     add_panel_label(fig, axes['a'], 'a')
+    add_panel_label(fig, first_b, 'b', dx=-0.075 if LABEL_B_ROWS else -0.03)
     if FIG_TITLE:
-        fig.text((margins['left'] + margins['right']) / 2, MARGINS['top'] + 0.055, FIG_TITLE,
+        fig.text((MARGINS['left'] + MARGINS['right']) / 2, MARGINS['top'] + 0.055, FIG_TITLE,
                  ha='center', va='top', fontsize=FIG_TITLE_SIZE, fontweight='bold')
+    b_mid = (first_b.get_position().x0 + last_b.get_position().x1) / 2
+    fig.text(b_mid, MARGINS['top'] + 0.03, f'{B_HEADER}, {B_TITLE}',
+             ha='center', va='bottom', fontsize=TITLE_SIZE)
 
-    # footer: group legend (left) and p-value colorbar (right of panel a)
+    # footer: legend (left) and p-value colorbar (right)
     add_group_legend(fig, axes['a'].get_position().x0 - 0.05, FOOTER_Y)
-
-    if RESERVE_PANEL_B_SPACE:
-        cax_w = 0.2
-        cax_x = margins['right'] - cax_w - 0.01   # same place as in Figure 2
-    else:
-        cax_w = 0.45
-        cax_x = axes['a_p'].get_position().x1 - cax_w
-    cax = fig.add_axes([cax_x, FOOTER_Y, cax_w, 0.006])
+    cax_w = 0.2
+    cax = fig.add_axes([last_b.get_position().x1 - cax_w - 0.01, FOOTER_Y, cax_w, 0.006])
     cbar = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax,
                         orientation='horizontal')
     cbar.set_ticks(np.log10(PVAL_CBAR_TICKS))
@@ -368,12 +458,15 @@ def build_figure():
     cbar.outline.set_linewidth(0.4)
     cax.set_title(PVAL_CBAR_LABEL, fontsize=FONT_SIZE - 1, pad=2)
 
-    return fig
+    summary_b[summary_b['radius'].isin(radii)].to_csv(B_SUMMARY_CSV, index=False)
+    print(f'Saved: {B_SUMMARY_CSV}')
+    return fig, ranking
 
 
 if __name__ == '__main__':
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    fig = build_figure()
+    fig, ranking = build_figure()
+    ranking.rename(f'n_{B_RANK_COL}_lt_{ALPHA_B}').to_csv(f'{OUTPUT_BASENAME}_radius_ranking.csv')
     for fmt in OUTPUT_FORMATS:
         path = f'{OUTPUT_BASENAME}.{fmt}'
         fig.savefig(path, dpi=PNG_DPI if fmt == 'png' else None)
