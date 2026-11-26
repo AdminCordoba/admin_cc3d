@@ -315,7 +315,7 @@ def build_figure():
     sf_f, sf_g = row3.subfigures(1, 2, width_ratios=ROW3_WIDTH_RATIOS)
 
     df = load_panel_data()
-    title = r'All 64 cells, $H_0$'
+    title = r'Complete aggregate, $H_0$'
 
     # a: placeholder for the schematic
     add_panel_label(sf_a, 'a')

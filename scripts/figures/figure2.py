@@ -29,15 +29,18 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.csv as pv
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import ListedColormap
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 # ===================== CONFIG =====================
 # --- what is plotted ---
 CELLTYPE = 'X'
 DIST_DIMENSION = 'h0'       # label in matrix_distances.csv / mw_results.csv
 BETTI_DIMENSION = 0         # label in the Betti / Conover CSVs
-CTDIM_LABEL = r'All 64 cells, $H_0$'      # shown in the figure instead of 'X-h0'
+CTDIM_LABEL = r'Complete aggregate, $H_0$'   # shown in the figure instead of 'X-h0'
+ROW_HEADER = r'$J_{a_1a_1},\ J_{a_1b_1},\ J_{b_1b_1}$'   # header above the adh_comb tick labels
+ROW_HEADER_SIZE = 4.5
 
 # --- panel a: same-mean distances ---
 DISTANCES_CSV = '/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/matrix_distances.csv'
@@ -45,12 +48,14 @@ MW_RESULTS_CSV = '/home/adminc/Documents/admin_cc3d/Figures/stats/4_samemean_dis
 MW_TEST = 'homo-homo < hetero-hetero'
 A_GROUPS = ['homo-homo', 'hetero-hetero']   # top to bottom inside each row
 A_XLABEL = 'Distance'
+A_HEADER = 'Distance,\nComplete aggr., $H_0$'   # short form: the full one does not fit
 
 # --- panel b: Betti numbers along radii ---
 BETTI_CSV = '/home/adminc/Documents/admin_cc3d/Output/tda_same_mean/5x5x5/bettifrombd_05radii_rmax.csv'
 CONOVER_CSV = '/home/adminc/Documents/admin_cc3d/Figures/stats/5_samemean_topo_bd/5x5x5/radii0_5_rmax/conover_results.csv'
 B_GROUPS = ['homo', 'hetero']
-B_XLABEL = 'Betti'
+B_XLABEL = r'Number of $H_0$'
+B_HEADER = 'Number of $H_0$ along radii,\nComplete aggregate'
 N_RADII_B = 4            # radius sub-panels shown
 B_RADII = [4.0, 4.5, 5.0, 5.5]           # e.g. [4.5, 5.0, 5.5, 6.0] to fix them by hand; None = automatic
 
@@ -63,14 +68,10 @@ GROUP_COLORS = {'homo-homo': 'dodgerblue', 'hetero-hetero': 'limegreen',
 GROUP_LABELS = {'homo-homo': 'homo-homo', 'hetero-hetero': 'hetero-hetero',
                 'homo': 'homo', 'hetero': 'hetero'}
 
-# p-value colour scale (same as the heatmaps of stattest_samemean_distances_5x5x5.py)
-PVAL_FLOOR = 1e-10   # smaller p-values (and p = 0) saturate to red
-PVAL_CMAP_NODES = [(PVAL_FLOOR, 'red'),
-                   (0.01,       'orange'),
-                   (0.05,       'yellow'),
-                   (1.0,        'steelblue')]
-PVAL_CBAR_TICKS = [1e-10, 1e-8, 1e-6, 1e-4, 1e-2, 1.0]   # 0.05 sits too close to 0.01 to label
-PVAL_CBAR_LABEL = 'p-value'
+# p-value boxes: binary, significant (p <= ALPHA) vs not significant
+ALPHA = 0.05
+PVAL_SIG_COLOR = 'red'
+PVAL_NS_COLOR = 'yellow'
 PVAL_BOX_EDGE = 'white'
 PVAL_BOX_EDGE_WIDTH = 0.3
 
@@ -96,9 +97,10 @@ DATA_W = 1.0
 PVAL_W = 0.09
 GAP_PVAL = 0.03          # data axis -> its p-value strip
 GAP_RADIUS = 0.14        # between radius sub-panels of b
-GAP_AB = 0.42            # between panel a and panel b (holds b's row labels)
+GAP_AB = 0.55            # between panel a and panel b (holds b's row labels)
 LABEL_B_ROWS = True      # repeat the adh_comb labels at the left of panel b
-MARGINS = dict(left=0.085, right=0.995, bottom=0.07, top=0.935)
+MARGINS = dict(left=0.085, right=0.995, bottom=0.07, top=0.935)  # left/right: starting guess
+SIDE_MARGIN_IN = 0.15    # blank space left of / right of the content (None = keep MARGINS)
 FOOTER_Y = 0.012         # legend and p-value colorbar, below the x-axis labels
 
 FONT_FAMILY = ['Arial', 'Helvetica', 'DejaVu Sans']
@@ -228,14 +230,14 @@ def rank_radii(summary_b):
 # drawing
 # =============================================================================
 def pval_cmap_and_norm():
-    lo, hi = np.log10(PVAL_FLOOR), 0.0
-    cmap = LinearSegmentedColormap.from_list(
-        'pval_cmap', [((np.log10(p) - lo) / (hi - lo), c) for p, c in PVAL_CMAP_NODES])
-    return cmap, mcolors.Normalize(vmin=lo, vmax=hi)
+    """Binary scale: 0 = not significant, 1 = significant."""
+    return ListedColormap([PVAL_NS_COLOR, PVAL_SIG_COLOR]), mcolors.Normalize(vmin=0, vmax=1)
 
 
-def log_p(p):
-    return np.log10(np.clip(np.asarray(p, dtype=float), PVAL_FLOOR, 1.0))
+def sig_code(p):
+    """1.0 if p <= ALPHA, 0.0 otherwise, NaN where there is no p-value."""
+    p = np.asarray(p, dtype=float)
+    return np.where(np.isnan(p), np.nan, (p <= ALPHA).astype(float))
 
 
 def style_rows(ax, adh_order):
@@ -254,7 +256,12 @@ def style_rows(ax, adh_order):
 def set_row_labels(ax, adh_order, show):
     ax.set_yticks(range(len(adh_order)))
     if show:
-        ax.set_yticklabels(adh_order, fontsize=YTICK_SIZE)
+        ax.set_yticklabels([a.replace('_', ', ') for a in adh_order], fontsize=YTICK_SIZE)
+        # header right-aligned with the tick labels, at the height of the 'p' headers
+        pad = mpl.rcParams['ytick.major.size'] + mpl.rcParams['ytick.major.pad']
+        ax.annotate(ROW_HEADER, xy=(0, 1), xycoords='axes fraction',
+                    xytext=(-pad, mpl.rcParams['axes.titlepad']), textcoords='offset points',
+                    ha='right', va='baseline', fontsize=ROW_HEADER_SIZE)
     else:
         ax.tick_params(axis='y', left=False, labelleft=False)
 
@@ -274,7 +281,7 @@ def draw_mean_err(ax, summary, group_col, groups, adh_order):
 
 def draw_pval_strip(ax, pvals, adh_order, cmap, norm):
     """One coloured box per adh_comb (1-column heatmap)."""
-    vals = log_p(pd.Series(pvals).reindex(adh_order).to_numpy())[:, None]
+    vals = sig_code(pd.Series(pvals).reindex(adh_order).to_numpy())[:, None]
     ax.pcolormesh(np.array([0, 1]), np.arange(len(adh_order) + 1) - 0.5,
                   np.ma.masked_invalid(vals), cmap=cmap, norm=norm,
                   edgecolors=PVAL_BOX_EDGE, linewidth=PVAL_BOX_EDGE_WIDTH)
@@ -301,6 +308,42 @@ def add_panel_label(fig, ax, letter, dx=-0.06):
     x0 = ax.get_position().x0
     fig.text(x0 + dx, MARGINS['top'] + 0.055, letter, fontsize=PANEL_LABEL_SIZE,
              fontweight='bold', va='top', ha='left')
+
+
+def add_panel_header(fig, ax_first, ax_last, text):
+    """Panel title centred over [ax_first, ax_last]; same height for every panel."""
+    mid = (ax_first.get_position().x0 + ax_last.get_position().x1) / 2
+    fig.text(mid, MARGINS['top'] + 0.03, text, ha='center', va='bottom',
+             fontsize=TITLE_SIZE, linespacing=1.15)
+
+
+def add_pval_legend(fig, x, y):
+    handles = [Patch(facecolor=PVAL_SIG_COLOR, edgecolor='none', label=f'$p \\leq {ALPHA:g}$'),
+               Patch(facecolor=PVAL_NS_COLOR, edgecolor='none', label=f'$p > {ALPHA:g}$')]
+    fig.legend(handles=handles, loc='lower right', bbox_to_anchor=(x, y),
+               ncol=len(handles), frameon=False, handlelength=1.0, handleheight=1.0,
+               handletextpad=0.3, columnspacing=1.2, borderaxespad=0)
+
+
+def balanced_figure(draw):
+    """draw(left, right) -> fig. Redraws moving the left and right margins until the
+    blank space on each side of the content is SIDE_MARGIN_IN."""
+    left, right = MARGINS['left'], MARGINS['right']
+    fig = draw(left, right)
+    if SIDE_MARGIN_IN is None:
+        return fig
+    for _ in range(4):
+        fig.canvas.draw()
+        bb = fig.get_tightbbox(fig.canvas.get_renderer())   # inches
+        d_left = (SIDE_MARGIN_IN - bb.x0) / FIG_WIDTH_IN
+        d_right = (SIDE_MARGIN_IN - (FIG_WIDTH_IN - bb.x1)) / FIG_WIDTH_IN
+        if max(abs(d_left), abs(d_right)) < 5e-4:
+            break
+        plt.close(fig)
+        left, right = left + d_left, right - d_right
+        fig = draw(left, right)
+    print(f'Margins: left={left:.4f}, right={right:.4f}')
+    return fig
 
 
 def add_group_legend(fig, x, y):
@@ -331,54 +374,48 @@ def build_figure():
         raise ValueError(f'adh_combs missing from panel b data: {sorted(missing_b)}')
 
     widths, roles = column_layout(len(radii))
-    fig = plt.figure(figsize=(FIG_WIDTH_IN, FIG_HEIGHT_IN))
-    gs = fig.add_gridspec(1, len(widths), width_ratios=widths, wspace=0, **MARGINS)
-    axes = {r: fig.add_subplot(gs[0, i]) for i, r in enumerate(roles) if r is not None}
     cmap, norm = pval_cmap_and_norm()
 
-    # ---- a ----
-    ax = axes['a']
-    draw_mean_err(ax, summary_a, 'comparison', A_GROUPS, adh_order)
-    set_row_labels(ax, adh_order, show=True)
-    ax.set_xlabel(A_XLABEL)
-    ax.set_title(CTDIM_LABEL)
-    draw_pval_strip(axes['a_p'], p_a, adh_order, cmap, norm)
-    axes['a_p'].set_title('p', fontsize=FONT_SIZE - 1, style='italic')
+    def draw(left, right):
+        fig = plt.figure(figsize=(FIG_WIDTH_IN, FIG_HEIGHT_IN))
+        gs = fig.add_gridspec(1, len(widths), width_ratios=widths, wspace=0,
+                              **dict(MARGINS, left=left, right=right))
+        axes = {r: fig.add_subplot(gs[0, i]) for i, r in enumerate(roles) if r is not None}
 
-    # ---- b ----
-    for i, r in enumerate(radii):
-        ax = axes[f'b{i}']
-        sub = summary_b[np.isclose(summary_b['radius'], r)]
-        draw_mean_err(ax, sub, 'morphospace_type', B_GROUPS, adh_order)
-        set_row_labels(ax, adh_order, show=(i == 0 and LABEL_B_ROWS))
-        ax.set_title(f'r = {r:g}')
-        ax.set_xlabel(B_XLABEL)
-        p_r = p_b.xs(r, level='radius') if r in p_b.index.get_level_values('radius') else pd.Series(dtype=float)
-        draw_pval_strip(axes[f'b{i}_p'], p_r, adh_order, cmap, norm)
-        axes[f'b{i}_p'].set_title('p', fontsize=FONT_SIZE - 1, style='italic')
+        # ---- a ----
+        ax = axes['a']
+        draw_mean_err(ax, summary_a, 'comparison', A_GROUPS, adh_order)
+        set_row_labels(ax, adh_order, show=True)
+        ax.set_xlabel(A_XLABEL)
+        draw_pval_strip(axes['a_p'], p_a, adh_order, cmap, norm)
+        axes['a_p'].set_title('p', fontsize=FONT_SIZE - 1, style='italic')
 
-    # header: panel labels, CTDIM label for b, legends, colorbar
-    first_b, last_b = axes['b0'], axes[f'b{len(radii) - 1}_p']
-    add_panel_label(fig, axes['a'], 'a')
-    add_panel_label(fig, first_b, 'b', dx=-0.075 if LABEL_B_ROWS else -0.03)
-    b_mid = (first_b.get_position().x0 + last_b.get_position().x1) / 2
-    fig.text(b_mid, MARGINS['top'] + 0.03, f'Betti numbers along radii: {CTDIM_LABEL}',
-             ha='center', va='bottom', fontsize=TITLE_SIZE)
+        # ---- b ----
+        for i, r in enumerate(radii):
+            ax = axes[f'b{i}']
+            sub = summary_b[np.isclose(summary_b['radius'], r)]
+            draw_mean_err(ax, sub, 'morphospace_type', B_GROUPS, adh_order)
+            set_row_labels(ax, adh_order, show=(i == 0 and LABEL_B_ROWS))
+            ax.set_title(f'r = {r:g}')
+            ax.set_xlabel(B_XLABEL)
+            p_r = (p_b.xs(r, level='radius') if r in p_b.index.get_level_values('radius')
+                   else pd.Series(dtype=float))
+            draw_pval_strip(axes[f'b{i}_p'], p_r, adh_order, cmap, norm)
+            axes[f'b{i}_p'].set_title('p', fontsize=FONT_SIZE - 1, style='italic')
 
-    # footer: group legend (left) and p-value colorbar (right)
-    add_group_legend(fig, axes['a'].get_position().x0 - 0.05, FOOTER_Y)
+        # header: panel labels and panel titles (same height)
+        first_b, last_b = axes['b0'], axes[f'b{len(radii) - 1}_p']
+        add_panel_label(fig, axes['a'], 'a')
+        add_panel_label(fig, first_b, 'b', dx=-0.075 if LABEL_B_ROWS else -0.03)
+        add_panel_header(fig, axes['a'], axes['a_p'], A_HEADER)
+        add_panel_header(fig, first_b, last_b, B_HEADER)
 
-    cax_w = 0.2
-    cax = fig.add_axes([last_b.get_position().x1 - cax_w - 0.01, FOOTER_Y, cax_w, 0.006])
-    cbar = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax,
-                        orientation='horizontal')
-    cbar.set_ticks(np.log10(PVAL_CBAR_TICKS))
-    cbar.set_ticklabels(['1' if p == 1 else f'{p:g}' for p in PVAL_CBAR_TICKS])
-    cbar.ax.tick_params(labelsize=FONT_SIZE - 2, length=1.5, pad=1)
-    cbar.outline.set_linewidth(0.4)
-    cax.set_title(PVAL_CBAR_LABEL, fontsize=FONT_SIZE - 1, pad=2)
+        # footer: group legend (left) and p-value legend (right)
+        add_group_legend(fig, axes['a'].get_position().x0 - 0.05, FOOTER_Y)
+        add_pval_legend(fig, last_b.get_position().x1, FOOTER_Y)
+        return fig
 
-    return fig, radii, ranking
+    return balanced_figure(draw), radii, ranking
 
 
 if __name__ == '__main__':
