@@ -39,7 +39,7 @@ CELLTYPE = 'X'
 DIST_DIMENSION = 'h0'       # label in matrix_distances.csv / mw_results.csv
 BETTI_DIMENSION = 0         # label in the Betti / Conover CSVs
 CTDIM_LABEL = r'Complete aggregate, $H_0$'   # shown in the figure instead of 'X-h0'
-ROW_HEADER = r'$J_{a_1a_1},\ J_{a_1b_1},\ J_{b_1b_1}$'   # header above the adh_comb tick labels
+ROW_HEADER = r'$J_{aa},\ J_{ab},\ J_{bb}$'   # header above the adh_comb tick labels
 ROW_HEADER_SIZE = 4.5
 
 # --- panel a: same-mean distances ---
