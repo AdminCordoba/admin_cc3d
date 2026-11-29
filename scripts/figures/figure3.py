@@ -11,8 +11,9 @@ Layout (one tall row; adh_comb on the shared y-axis, 125 rows):
        of theta_hat +- SD across replicates, where
            theta = log(Var(child|hetero) / Var(parent|hetero))
                  - log(Var(child|homo)   / Var(parent|homo)),
-       plus a strip of 10 boxes = bootstrap p-value (H1: theta > 0) of each hetero
-       replicate. Results from
+       plus one box per adh_comb: orange if that mean theta_hat > 0, grey if <= 0, with an
+       asterisk beside it when at least one of the 10 replicate bootstrap tests
+       (H1: theta > 0) gives p <= ALPHA_B. Results from
        scripts/stat_heritability_topvar/bootstrap_varratio_heritability_5x5x5_byradius.py.
        Only the N_RADII_B radii with the most tests with p < ALPHA_B are shown
        (B_RANK_COL; over all adh_combs and replicates), unless B_RADII fixes them.
@@ -74,7 +75,14 @@ N_RADII_B = 4            # radius sub-panels shown (the most significant radii)
 B_RADII = None           # e.g. [7.0, 7.5] to fix them by hand; None = automatic
 B_COLOR = '0.15'
 B_ZERO_LINE_COLOR = '0.45'
-B_MISSING_COLOR = '0.85' # boxes of untested groups (constant or near-constant Betti)
+B_MISSING_COLOR = 'white' # boxes of untested groups (constant or near-constant Betti)
+# boxes of panel b: sign of the mean theta_hat (not significance);
+# asterisk = at least one replicate with p <= ALPHA_B
+THETA_POS_COLOR = 'darkorange'   # theta_hat > 0
+THETA_NONPOS_COLOR = '0.6'       # theta_hat <= 0
+SIG_MARKER_COLOR = 'black'
+SIG_MARKER_SIZE = 2.6            # points
+SIG_MARKER_WIDTH = 0.35
 LABEL_B_ROWS = True      # repeat the adh_comb labels at the left of panel b
 
 # --- error bars: 'sd' (spread of the distribution), 'sem' or 'ci95' ---
@@ -112,11 +120,11 @@ FIG_WIDTH_IN = 7.2
 FIG_HEIGHT_IN = 9.4
 DATA_W = 1.0
 PVAL_W = 0.09
-B_PVAL_W = 0.25          # 10-box strip of panel b
+B_PVAL_W = PVAL_W        # 1-box strip of panel b
 GAP_PVAL = 0.03
 GAP_RADIUS = 0.14
 GAP_AB = 0.7 
-MARGINS = dict(left=0.085, right=0.995, bottom=0.07, top=0.935)  # left/right: starting guess
+MARGINS = dict(left=0.085, right=0.995, bottom=0.085, top=0.935)  # left/right: starting guess
 SIDE_MARGIN_IN = 0.15    # blank space left of / right of the content (None = keep MARGINS)
 FOOTER_Y = 0.012
 
@@ -350,21 +358,28 @@ def draw_theta_mean(ax, summary, adh_order):
     style_rows(ax, adh_order)
 
 
-def draw_rep_pval_strip(ax, df_r, adh_order, cmap, norm):
-    """One row of boxes per adh_comb, one box per hetero replicate (grey = not tested)."""
-    reps = list(range(int(df_r['rep_idx'].max()) + 1))
-    vals = sig_code(df_r.pivot(index='adh_comb', columns='rep_idx', values=B_P_COL)
-                 .reindex(index=adh_order, columns=reps).to_numpy(dtype=float))
-    cmap = cmap.copy()
+def draw_theta_sign_strip(ax, df_r, adh_order):
+    """One box per adh_comb coloured by the sign of the mean theta_hat over the hetero
+    replicates (B_MISSING_COLOR = no replicate tested), plus an asterisk to its right
+    when at least one replicate has B_P_COL <= ALPHA_B."""
+    mean = df_r.groupby('adh_comb')['theta_hat'].mean().reindex(adh_order).to_numpy()
+    any_sig = ((df_r[B_P_COL] <= ALPHA_B).groupby(df_r['adh_comb']).any()
+               .reindex(adh_order, fill_value=False).to_numpy(dtype=bool))
+    vals = np.where(np.isnan(mean), np.nan, (mean > 0).astype(float))[:, None]
+    cmap = ListedColormap([THETA_NONPOS_COLOR, THETA_POS_COLOR])
     cmap.set_bad(B_MISSING_COLOR)
-    ax.pcolormesh(np.arange(len(reps) + 1), np.arange(len(adh_order) + 1) - 0.5,
-                  np.ma.masked_invalid(vals), cmap=cmap, norm=norm,
-                  edgecolors=PVAL_BOX_EDGE, linewidth=PVAL_BOX_EDGE_WIDTH * 0.7)
+    ax.pcolormesh(np.array([0, 1]), np.arange(len(adh_order) + 1) - 0.5,
+                  np.ma.masked_invalid(vals), cmap=cmap, norm=mcolors.Normalize(vmin=0, vmax=1),
+                  edgecolors=PVAL_BOX_EDGE, linewidth=PVAL_BOX_EDGE_WIDTH)
+    rows = np.flatnonzero(any_sig)
+    ax.plot(np.full(len(rows), 1.6), rows, ls='none', marker=(6, 2, 0), ms=SIG_MARKER_SIZE,
+            mec=SIG_MARKER_COLOR, mew=SIG_MARKER_WIDTH, zorder=3, clip_on=False)
+    ax.set_xlim(0, 1)
     ax.set_ylim(len(adh_order) - 0.5, -0.5)
     ax.set_xticks([])
     ax.tick_params(axis='y', left=False, labelleft=False)
-    for s in ax.spines.values():
-        s.set_visible(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
 
 
 def column_layout(n_sub_b):
@@ -392,15 +407,6 @@ def add_panel_header(fig, ax_first, ax_last, text):
              fontsize=TITLE_SIZE, linespacing=1.15)
 
 
-def add_pval_legend(fig, x, y):
-    handles = [Patch(facecolor=PVAL_SIG_COLOR, edgecolor='none', label=f'$p \\leq {ALPHA:g}$'),
-               Patch(facecolor=PVAL_NS_COLOR, edgecolor='none', label=f'$p > {ALPHA:g}$'),
-               Patch(facecolor=B_MISSING_COLOR, edgecolor='none', label='not tested (b)')]
-    fig.legend(handles=handles, loc='lower right', bbox_to_anchor=(x, y),
-               ncol=len(handles), frameon=False, handlelength=1.0, handleheight=1.0,
-               handletextpad=0.3, columnspacing=1.2, borderaxespad=0)
-
-
 def balanced_figure(draw):
     """draw(left, right) -> fig. Redraws moving the left and right margins until the
     blank space on each side of the content is SIDE_MARGIN_IN."""
@@ -422,15 +428,43 @@ def balanced_figure(draw):
     return fig
 
 
-def add_group_legend(fig, x, y):
-    handles = [Line2D([0], [0], marker='o', ls='-', lw=ERR_LINEWIDTH * 1.5, ms=3,
-                      color=GROUP_COLORS[g], label=f'{GROUP_LABELS[g]} (a)') for g in A_GROUPS]
-    handles.append(Line2D([0], [0], marker='o', ls='-', lw=ERR_LINEWIDTH * 1.5, ms=3,
-                          color=B_COLOR,
-                          label=r'mean $\hat\theta \pm$ SD across hetero replicates (b)'))
-    fig.legend(handles=handles, loc='lower left', bbox_to_anchor=(x, y),
-               ncol=len(handles), frameon=False, handlelength=1.4, handletextpad=0.3,
-               columnspacing=1.2, borderaxespad=0)
+LEGEND_ROW_DY = 0.016   # vertical distance between the two footer legend rows
+LINE_KW = dict(frameon=False, handlelength=1.4, handletextpad=0.3, columnspacing=1.2,
+               borderaxespad=0)
+BOX_KW = dict(frameon=False, handlelength=1.0, handleheight=1.0, handletextpad=0.3,
+              columnspacing=1.2, borderaxespad=0)
+
+
+def mean_sd_handle(color, label):
+    return Line2D([0], [0], marker='o', ls='-', lw=ERR_LINEWIDTH * 1.5, ms=3,
+                  color=color, label=label)
+
+
+def add_panel_a_legend(fig, x, y):
+    """Under panel a, left-aligned: homo / hetero mean +- error (top), p boxes (bottom)."""
+    lines = [mean_sd_handle(GROUP_COLORS[g], f'{GROUP_LABELS[g]} (a)') for g in A_GROUPS]
+    boxes = [Patch(facecolor=PVAL_SIG_COLOR, edgecolor='none', label=f'$p \\leq {ALPHA:g}$ (a)'),
+             Patch(facecolor=PVAL_NS_COLOR, edgecolor='none', label=f'$p > {ALPHA:g}$ (a)')]
+    fig.legend(handles=lines, loc='lower left', bbox_to_anchor=(x, y + LEGEND_ROW_DY),
+               ncol=len(lines), **LINE_KW)
+    fig.legend(handles=boxes, loc='lower left', bbox_to_anchor=(x, y),
+               ncol=len(boxes), **BOX_KW)
+
+
+def add_panel_b_legend(fig, x, y):
+    """Under panel b, right-aligned: mean theta +- SD (top), sign boxes + asterisk (bottom)."""
+    lines = [mean_sd_handle(B_COLOR, r'mean $\hat\theta \pm$ SD across hetero replicates (b)')]
+    boxes = [Patch(facecolor=THETA_POS_COLOR, edgecolor='none', label=r'mean $\hat\theta > 0$ (b)'),
+             Patch(facecolor=THETA_NONPOS_COLOR, edgecolor='none', label=r'mean $\hat\theta \leq 0$ (b)'),
+             Line2D([0], [0], ls='none', marker=(6, 2, 0), ms=SIG_MARKER_SIZE * 1.6,
+                    mec=SIG_MARKER_COLOR, mew=SIG_MARKER_WIDTH * 1.4,
+                    label=f'$\\geq$1 replicate $p \\leq {ALPHA_B:g}$ (b)'),
+             Patch(facecolor=B_MISSING_COLOR, edgecolor='0.5', linewidth=0.4,
+                   label='not tested (b)')]
+    fig.legend(handles=lines, loc='lower right', bbox_to_anchor=(x, y + LEGEND_ROW_DY),
+               ncol=len(lines), **LINE_KW)
+    fig.legend(handles=boxes, loc='lower right', bbox_to_anchor=(x, y),
+               ncol=len(boxes), **BOX_KW)
 
 
 # =============================================================================
@@ -476,9 +510,9 @@ def build_figure():
             set_row_labels(ax, adh_order, show=(i == 0 and LABEL_B_ROWS))
             ax.set_title(f'r = {r:g}')
             ax.set_xlabel(B_XLABEL)
-            draw_rep_pval_strip(axes[f'b{i}_p'], df_b[np.isclose(df_b['radius'], r)],
-                                adh_order, cmap, norm)
-            axes[f'b{i}_p'].set_title('p', fontsize=FONT_SIZE - 1, style='italic')
+            draw_theta_sign_strip(axes[f'b{i}_p'], df_b[np.isclose(df_b['radius'], r)],
+                                  adh_order)
+            axes[f'b{i}_p'].set_title(r'$\hat\theta$', fontsize=FONT_SIZE - 1)
 
         # header: panel labels, figure title, panel titles (same height)
         first_b, last_b = axes['b0'], axes[f'b{len(radii) - 1}_p']
@@ -490,9 +524,9 @@ def build_figure():
         add_panel_header(fig, axes['a'], axes['a_p'], A_HEADER)
         add_panel_header(fig, first_b, last_b, f'{B_HEADER}, {B_TITLE}')
 
-        # footer: group legend (left) and p-value legend (right)
-        add_group_legend(fig, axes['a'].get_position().x0 - 0.05, FOOTER_Y)
-        add_pval_legend(fig, last_b.get_position().x1, FOOTER_Y)
+        # footer: legend of each panel under that panel
+        add_panel_a_legend(fig, axes['a'].get_position().x0 - 0.05, FOOTER_Y)
+        add_panel_b_legend(fig, last_b.get_position().x1, FOOTER_Y)
         return fig
 
     fig = balanced_figure(draw)
