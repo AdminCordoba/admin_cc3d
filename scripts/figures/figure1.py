@@ -2,7 +2,7 @@
 Figure 1.
 
 Layout (rows top to bottom):
-    row 1:  a (schematic, empty for now) | b (K vs clusters) | c (hetero/homo ratio)
+    row 1:  a (schematic, PNG)           | b (K vs clusters) | c (hetero/homo ratio)
     row 2:  d (4 homogeneous sims, 2x2)  | e (6 heterogeneous sims, 2x3)
     row 3:  f (4 homogeneous sims, 2x2)  | g (12 heterogeneous sims, 3x4)
 
@@ -14,6 +14,8 @@ Run with the pyvista environment:
     /home/adminc/anaconda3/envs/pyvista_env/bin/python scripts/figures/figure1.py
 """
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +27,12 @@ import pandas as pd
 from matplotlib.collections import LineCollection
 
 # ===================== CONFIG =====================
+# --- panel a: schematic image ---
+# PNG or PDF. A PDF is rasterized with poppler's pdftoppm at A_PDF_RASTER_DPI
+# (page is ~7 in wide and shown ~2.3 in wide, so 300 dpi gives ~900 dpi on the figure).
+A_IMAGE_PATH = '/home/adminc/Documents/admin_cc3d/Figures/article_figures/fig1a.pdf'
+A_PDF_RASTER_DPI = 300
+
 # --- panel b and c: number of clusters along K ---
 DATA_PATH = '/home/adminc/Documents/admin_cc3d/Output/tda_overallcomparison/combined_K/combined_K.csv'
 CELLTYPE = 'X'
@@ -188,6 +196,21 @@ def draw_ratio_panel(ax, df, title):
     ax.grid(False)
 
 
+def draw_image_panel(ax, image_path):
+    """Show an image (PNG, or first page of a PDF) in `ax`, keeping its aspect ratio."""
+    image_path = Path(image_path)
+    if image_path.suffix.lower() == '.pdf':
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'page'
+            subprocess.run(['pdftoppm', '-png', '-singlefile', '-r', str(A_PDF_RASTER_DPI),
+                            str(image_path), str(out)], check=True)
+            img = plt.imread(f'{out}.png')
+    else:
+        img = plt.imread(image_path)
+    ax.imshow(img, interpolation='lanczos')
+    ax.set_axis_off()
+
+
 def add_panel_label(subfig, letter, pos=PANEL_LABEL_POS):
     subfig.text(*pos, letter, transform=subfig.transSubfigure,
                 fontsize=PANEL_LABEL_SIZE, fontweight='bold', va='top', ha='left')
@@ -317,7 +340,9 @@ def build_figure():
     df = load_panel_data()
     title = r'Complete aggregate, $H_0$'
 
-    # a: placeholder for the schematic
+    # a: schematic
+    ax_a = sf_a.subplots()
+    draw_image_panel(ax_a, A_IMAGE_PATH)
     add_panel_label(sf_a, 'a')
 
     ax_b = sf_b.subplots()
